@@ -5,6 +5,7 @@ This creates review candidates only. It never edits index.html or imports candid
 into the production map automatically.
 """
 import csv, gzip, io, json, math, os, re, sys, urllib.request
+import numpy as np
 from pathlib import Path
 
 from shapely.geometry import shape, box
