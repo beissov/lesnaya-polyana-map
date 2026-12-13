@@ -98,7 +98,7 @@ if (!house49Roof || !sandbox.drawPitchedRoof(house49Roof)) {
 }
 sandbox.show(house49Feature);
 const house49PhotoCard = sandbox.document.getElementById("detail").innerHTML;
-if (!house49PhotoCard.includes("октябрь 2024") || !house49PhotoCard.includes("технический отчёт КЖК")) {
+if (!house49PhotoCard.includes("октябрь 2024") || !house49PhotoCard.includes("технический отчёт КЖК") || !house49PhotoCard.includes("19%") || !house49PhotoCard.includes("визуальная гипотеза")) {
   throw new Error("House 49 card does not expose address-tagged construction photos");
 }
 if (sandbox.buildingHeight(house48Feature) !== 15) {
