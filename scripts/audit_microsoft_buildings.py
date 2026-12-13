@@ -76,7 +76,9 @@ def main():
     west,south,east,north=BBOX
     area=box(west,south,east,north)
     keys=keys_for_bbox(BBOX)
-    print(f"Map buildings: {len(osm)}; bbox: {BBOX}; Microsoft quadkeys: {sorted(keys)}")
+    osm_footprints=sum(len(f.get("polygons") or [[f.get("coords",[])]]) for f,_ in osm)
+    osm_relations=sum(1 for f,_ in osm if f.get("osm_type")=="relation")
+    print(f"Map buildings: {len(osm)} objects / {osm_footprints} footprint parts / {osm_relations} relations; bbox: {BBOX}; Microsoft quadkeys: {sorted(keys)}")
     req=urllib.request.Request(INDEX_URL,headers={"User-Agent":"LesnayaPolyanaMapDataAudit/1.0"})
     with urllib.request.urlopen(req,timeout=90) as r:
         raw=r.read().decode("utf-8-sig")
@@ -85,7 +87,7 @@ def main():
     if not rows:
         (OUT/"microsoft_audit.json").write_text(json.dumps({
             "status":"NO_MICROSOFT_TILE_COVERAGE","quadkeys":sorted(keys),"index_url":INDEX_URL,
-            "osm_buildings":len(osm),"bbox":BBOX
+            "osm_buildings":len(osm),"osm_footprint_parts":osm_footprints,"osm_relation_buildings":osm_relations,"bbox":BBOX
         },ensure_ascii=False,indent=2))
         return 0
     total_bytes=sum(int(float(re.match(r"\s*([\d.]+)",r["Size"]).group(1))*
@@ -146,7 +148,7 @@ def main():
       "bbox":{"west":west,"south":south,"east":east,"north":north},
       "quadkeys":sorted(keys),"source_regions":[r["Location"] for r in rows],
       "source_files":len(rows),"download_bytes":total_bytes,
-      "osm_buildings":len(osm),"microsoft_records_scanned":scanned,
+      "osm_buildings":len(osm),"osm_footprint_parts":osm_footprints,"osm_relation_buildings":osm_relations,"microsoft_records_scanned":scanned,
       "microsoft_buildings_in_bbox":inside,"malformed_records":malformed,
       "unmatched_candidates":len(candidates),
       "warning":"Candidates are not authoritative truth. Review against imagery and positional alignment before adding to index.html."
