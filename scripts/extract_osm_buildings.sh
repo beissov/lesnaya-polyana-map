@@ -36,6 +36,7 @@ osmium check-refs --check-relations "$WORK/buildings.osm.pbf"
 
 mkdir -p "$(dirname "$OUTPUT")"
 osmium export "$WORK/buildings.osm.pbf" \
+  --stop-on-error --show-errors \
   --attributes=type,id --add-unique-id=type_id \
   -o "$OUTPUT" --overwrite
 
