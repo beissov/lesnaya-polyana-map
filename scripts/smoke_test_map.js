@@ -41,6 +41,19 @@ vm.runInNewContext(match[1], sandbox, { filename: "index.html:inline-script" });
 const dataMatch = match[1].match(/const DATA=(\{[\s\S]*?\});\nconst canvas=/);
 if (!dataMatch) throw new Error("Embedded DATA block not found by smoke test");
 const data = JSON.parse(dataMatch[1]);
+if (typeof sandbox.camera !== "function" || typeof sandbox.world !== "function") {
+  throw new Error("3D camera projection is not exposed to the runtime");
+}
+const ground = sandbox.camera(sandbox.world([71.373, 51.003], 0));
+const roof = sandbox.camera(sandbox.world([71.373, 51.003], 15));
+if (!(roof[1] < ground[1])) throw new Error("Building height does not project upward in 3D");
+const oldYaw = sandbox.yaw;
+const beforeTurn = sandbox.camera(sandbox.world([71.380, 51.006], 0));
+sandbox.yaw = oldYaw + 0.35;
+const afterTurn = sandbox.camera(sandbox.world([71.380, 51.006], 0));
+if (Math.abs(beforeTurn[0] - afterTurn[0]) < 1) throw new Error("Camera rotation does not change projected geometry");
+sandbox.yaw = oldYaw;
+
 const buildings = data.features.filter(f => f.type === "building");
 const relations = buildings.filter(f => f.osm_type === "relation");
 const footprints = buildings.reduce((n, f) => n + (f.polygons ? f.polygons.length : 1), 0);
@@ -53,4 +66,5 @@ if (canvasCalls.evenOddFills < footprints) {
 }
 console.log("PASS: map script executed in a browser-like canvas runtime");
 console.log("PASS: rendered multipart buildings and courtyard holes");
+console.log("PASS: perspective camera projects building height and supports rotation");
 console.log("PASS: " + buildings.length + " building objects / " + footprints + " footprint parts / " + relations.length + " relations");
