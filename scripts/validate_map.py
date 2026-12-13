@@ -39,7 +39,7 @@ if len(ids) != len(set(ids)):
     raise SystemExit("FAIL: duplicate feature IDs")
 
 # Building-photo references must point to real OSM building IDs in this map.
-evidence_match = re.search(r"const BUILDING_EVIDENCE=(\{[\s\S]*?\});\nconst canvas=", script)
+evidence_match = re.search(r"const BUILDING_EVIDENCE=(\{[\s\S]*?\});\nconst BUILDING_ARCHITECTURES=", script)
 if not evidence_match:
     raise SystemExit("FAIL: building evidence registry is missing")
 evidence_ids = re.findall(r"^\s*['\"](w\d+|r\d+)['\"]:\s*\{", evidence_match.group(1), flags=re.M)
