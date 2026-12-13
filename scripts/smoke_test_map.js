@@ -38,7 +38,7 @@ const sandbox = {
 };
 vm.runInNewContext(match[1], sandbox, { filename: "index.html:inline-script" });
 
-const dataMatch = match[1].match(/const DATA=(\{[\s\S]*?\});\nconst canvas=/);
+const dataMatch = match[1].match(/const DATA=(\{[\s\S]*?\});\nconst SITE_EVIDENCE=/);
 if (!dataMatch) throw new Error("Embedded DATA block not found by smoke test");
 const data = JSON.parse(dataMatch[1]);
 if (typeof sandbox.camera !== "function" || typeof sandbox.world !== "function") {
