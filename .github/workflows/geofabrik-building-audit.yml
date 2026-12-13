@@ -6,6 +6,8 @@ on:
     branches: [main]
     paths:
       - "scripts/audit_geofabrik_buildings.py"
+      - "scripts/extract_osm_buildings.sh"
+      - "requirements-audit.txt"
       - ".github/workflows/geofabrik-building-audit.yml"
       - "index.html"
 
@@ -41,16 +43,8 @@ jobs:
           test "$(stat -c %s review/kazakhstan-latest.osm.pbf)" -gt 100000000
           osmium --version
           osmium fileinfo -e review/kazakhstan-latest.osm.pbf
-      - name: Clip PBF to the map area and retain building objects
-        run: |
-          osmium extract -b 71.360,50.994,71.386,51.012 \
-            --strategy=complete_ways review/kazakhstan-latest.osm.pbf \
-            -o review/kazakhstan_bbox.osm.pbf --overwrite
-          osmium tags-filter review/kazakhstan_bbox.osm.pbf \
-            w/building r/building -o review/kazakhstan_bbox_buildings.osm.pbf --overwrite
-          osmium export review/kazakhstan_bbox_buildings.osm.pbf \
-            --attributes=type,id --add-unique-id=type_id \
-            -o review/geofabrik_buildings.geojson --overwrite
+      - name: Extract ways and multipolygon relations
+        run: bash scripts/extract_osm_buildings.sh review/kazakhstan-latest.osm.pbf '71.360,50.994,71.386,51.012' review/geofabrik_buildings.geojson
       - name: Compare fresh extract with the embedded map
         run: python scripts/audit_geofabrik_buildings.py
       - name: Upload review-only report and candidates
