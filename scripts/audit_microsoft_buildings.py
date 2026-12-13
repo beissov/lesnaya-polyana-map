@@ -93,8 +93,8 @@ def main():
     osm_m=111320.0
     # Approximate local metre projection, adequate for small-area duplicate screening.
     def to_m(x,y,z=None):
-        return ((x-(west+east)/2)*osm_m*math.cos(math.radians((south+north)/2)),
-                (y-(south+north)/2)*osm_m)
+        return ((np.asarray(x)-(west+east)/2)*osm_m*math.cos(math.radians((south+north)/2)),
+                (np.asarray(y)-(south+north)/2)*osm_m)
     osm_metric=[(f,transform(to_m,g)) for f,g in osm]
     candidates=[]; scanned=0; malformed=0; inside=0
     for row in rows:
