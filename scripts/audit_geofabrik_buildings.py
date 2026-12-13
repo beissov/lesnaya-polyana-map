@@ -24,18 +24,21 @@ def load_current():
     if not m: raise RuntimeError("Embedded map DATA object not found")
     data=json.loads(m.group(1))
     out=[]
+    ids=set()
     for f in data["features"]:
         if f.get("type")!="building" or len(f.get("coords",[]))<4: continue
         g=shape({"type":"Polygon","coordinates":[f["coords"]]})
-        if g.is_valid and not g.is_empty: out.append(g)
-    return out
+        if g.is_valid and not g.is_empty:
+            out.append(g)
+            if f.get("id"): ids.add(str(f["id"]))
+    return out, ids
 
 def main():
     if not EXPORTED.exists(): raise RuntimeError(f"Missing {EXPORTED}; run osmium export first")
     raw=json.loads(EXPORTED.read_text(encoding="utf-8"))
     features=raw.get("features",[])
     area=box(WEST,SOUTH,EAST,NORTH)
-    current=load_current()
+    current,current_ids=load_current()
     current_m=[transform(to_m,g) for g in current]
     seen=[]; malformed=0
     for f in features:
@@ -51,17 +54,25 @@ def main():
         except Exception:
             malformed+=1
     candidates=[]
-    matched=0
+    matched_by_id=0; matched_by_geometry=0; fresh_ids=set()
     for f,g,gm in seen:
-        if any(gm.intersects(old.buffer(2.5)) for old in current_m):
-            matched+=1
-            continue
         props=f.get("properties") or {}
+        osm_type=props.get("@type")
+        osm_raw_id=props.get("@id")
+        osm_prefix={"way":"w","relation":"r","node":"n"}.get(osm_type,"")
+        osm_id=(osm_prefix+str(osm_raw_id)) if osm_prefix and osm_raw_id is not None else None
+        if osm_id: fresh_ids.add(osm_id)
+        if osm_id and osm_id in current_ids:
+            matched_by_id+=1
+            continue
+        if any(gm.intersects(old.buffer(2.5)) for old in current_m):
+            matched_by_geometry+=1
+            continue
         candidates.append({"type":"Feature","geometry":g.__geo_interface__,"properties":{
             "source":"Geofabrik Kazakhstan daily OSM extract",
             "source_license":"ODbL 1.0",
             "review_status":"UNVERIFIED_CANDIDATE",
-            "osm_id":props.get("@id") or props.get("osm_id"),
+            "osm_id":osm_id,
             "building":props.get("building"),
             "addr:housenumber":props.get("addr:housenumber"),
             "addr:street":props.get("addr:street")
@@ -74,7 +85,9 @@ def main():
       "bbox":{"west":WEST,"south":SOUTH,"east":EAST,"north":NORTH},
       "current_map_osm_buildings":len(current),
       "geofabrik_building_polygons_in_bbox":len(seen),
-      "matched_to_current_map_with_2_5m_buffer":matched,
+      "matched_by_same_osm_id":matched_by_id,
+      "matched_by_geometry_with_2_5m_buffer":matched_by_geometry,
+      "current_map_ids_missing_from_latest_extract":len(current_ids-fresh_ids),
       "unmatched_candidates":len(candidates),
       "malformed_or_skipped":malformed,
       "candidate_geojson":str(OUT),
