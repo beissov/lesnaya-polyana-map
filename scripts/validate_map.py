@@ -72,6 +72,10 @@ for f in features:
 if counts.get("buildingFootprints") != footprints:
     raise SystemExit(f"FAIL: footprint count mismatch: metadata={counts.get('buildingFootprints')} actual={footprints}")
 
+relation_count = sum(1 for f in features if f.get("type") == "building" and f.get("osm_type") == "relation")
+if data.get("meta", {}).get("relationCount") != relation_count:
+    raise SystemExit(f"FAIL: relation count mismatch: metadata={data.get('meta', {}).get('relationCount')} actual={relation_count}")
+
 # No external map tiles, scripts, stylesheets or images may be loaded.
 remote_assets = re.findall(
     r"""<(?:script[^>]+src|link[^>]+href|img[^>]+src)=["']https?://[^"']+""",
