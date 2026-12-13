@@ -62,6 +62,13 @@ for f in features:
                 check_ring(ring, f.get("id"))
         if f.get("osm_type") == "relation" and not str(f.get("id", "")).startswith("r"):
             raise SystemExit(f"FAIL: relation building {f.get('id')} has invalid OSM ID")
+        if f.get("osm_type") == "relation":
+            if (f.get("tags") or {}).get("type") != "multipolygon":
+                raise SystemExit(f"FAIL: relation building {f.get('id')} is missing type=multipolygon")
+            if (f.get("tags") or {}).get("building:levels") is None and "levels" in f:
+                raise SystemExit(f"FAIL: relation building {f.get('id')} invents a floor count")
+            if polygons[0][0] != coords:
+                raise SystemExit(f"FAIL: primary coordinates mismatch for relation {f.get('id')}")
     elif f["type"] == "road" and len(coords) < 2:
         raise SystemExit(f"FAIL: road {f.get('id')} has fewer than two points")
     if f["type"] != "building":
