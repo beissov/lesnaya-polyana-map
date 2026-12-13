@@ -43,6 +43,7 @@ jobs:
           osmium tags-filter review/kazakhstan_bbox.osm.pbf \
             w/building r/building -o review/kazakhstan_bbox_buildings.osm.pbf --overwrite
           osmium export review/kazakhstan_bbox_buildings.osm.pbf \
+            --attributes=type,id --add-unique-id=type_id \
             -o review/geofabrik_buildings.geojson --overwrite
       - name: Compare fresh extract with the embedded map
         run: python scripts/audit_geofabrik_buildings.py
