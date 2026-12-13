@@ -37,6 +37,7 @@ def main():
     if not EXPORTED.exists(): raise RuntimeError(f"Missing {EXPORTED}; run osmium export first")
     raw=json.loads(EXPORTED.read_text(encoding="utf-8"))
     features=raw.get("features",[])
+    raw_property_keys=sorted({k for f in features[:10] for k in (f.get("properties") or {}).keys()})
     area=box(WEST,SOUTH,EAST,NORTH)
     current,current_ids=load_current()
     current_m=[transform(to_m,g) for g in current]
@@ -85,6 +86,7 @@ def main():
       "bbox":{"west":WEST,"south":SOUTH,"east":EAST,"north":NORTH},
       "current_map_osm_buildings":len(current),
       "geofabrik_building_polygons_in_bbox":len(seen),
+      "geofabrik_export_property_keys_sample":raw_property_keys,
       "geofabrik_osm_ids_available":len(fresh_ids),
       "current_map_osm_ids":len(current_ids),
       "matched_by_same_osm_id":matched_by_id,
