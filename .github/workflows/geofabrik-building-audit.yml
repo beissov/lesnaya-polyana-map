@@ -34,12 +34,25 @@ jobs:
           sudo apt-get update
           sudo apt-get install -y osmium-tool
           python -m pip install --disable-pip-version-check -r requirements-audit.txt
-      - name: Download daily Kazakhstan OSM extract
+      - name: Prepare extract cache directory
+        run: mkdir -p review
+      - name: Determine daily source cache key
+        id: cache-key
+        run: echo "date=$(date -u +%Y-%m-%d)" >> "$GITHUB_OUTPUT"
+      - name: Restore same-day Geofabrik extract cache
+        uses: actions/cache@v4
+        with:
+          path: review/kazakhstan-latest.osm.pbf
+          key: geofabrik-kazakhstan-${{ steps.cache-key.outputs.date }}
+      - name: Download daily Kazakhstan OSM extract when cache is empty
         run: |
-          mkdir -p review
-          curl -fL --retry 8 --retry-all-errors --retry-delay 8 --connect-timeout 30 --max-time 900 \
-            https://download.geofabrik.de/asia/kazakhstan-latest.osm.pbf \
-            -o review/kazakhstan-latest.osm.pbf
+          if [ ! -s review/kazakhstan-latest.osm.pbf ]; then
+            curl -fL --retry 8 --retry-all-errors --retry-delay 8 --connect-timeout 30 --max-time 900 \
+              https://download.geofabrik.de/asia/kazakhstan-latest.osm.pbf \
+              -o review/kazakhstan-latest.osm.pbf
+          else
+            echo "Using same-day cached Geofabrik extract."
+          fi
           test "$(stat -c %s review/kazakhstan-latest.osm.pbf)" -gt 100000000
           osmium --version
           osmium fileinfo -e review/kazakhstan-latest.osm.pbf
