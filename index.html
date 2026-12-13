@@ -90,13 +90,13 @@ function drawPitchedRoof(face){
  const angle=.5*Math.atan2(2*xy,xx-yy),axis=[Math.cos(angle),Math.sin(angle)],normal=[-axis[1],axis[0]];
  const spread=pts.map(p=>(p[0]-center[0])*normal[0]+(p[1]-center[1])*normal[1]),max=Math.max(...spread.map(Math.abs));
  if(max<1.4)return false;
- const pal=facadePalette(f),roofH=Math.min(1.65,Math.max(.65,max*.27)),drawHalf=sign=>{
+ const pal=facadePalette(f),wallHeight=buildingHeight(f),roofH=Math.min(1.65,Math.max(.65,max*.27)),drawHalf=sign=>{
   const clipped=clipRoofHalf(pts,normal,center,sign);if(clipped.length<3)return;
-  const roof=clipped.map(p=>{const d=Math.abs((p[0]-center[0])*normal[0]+(p[1]-center[1])*normal[1]);return camera([p[0],p[1],face.height+roofH*(1-d/max)])});
+  const roof=clipped.map(p=>{const d=Math.abs((p[0]-center[0])*normal[0]+(p[1]-center[1])*normal[1]);return camera([p[0],p[1],wallHeight+roofH*(1-d/max)])});
   path2(roof);ctx.fillStyle=sign>0?pal.roof:'#8a6d5b';ctx.fill();ctx.strokeStyle='#554d43';ctx.lineWidth=.75;ctx.stroke();
  };
  drawHalf(-1);drawHalf(1);
- const ridgeA=camera([center[0]-axis[0]*Math.max(...pts.map(p=>(p[0]-center[0])*axis[0]+(p[1]-center[1])*axis[1])),center[1]-axis[1]*Math.max(...pts.map(p=>(p[0]-center[0])*axis[0]+(p[1]-center[1])*axis[1])),face.height+roofH]);
+ const ridgeA=camera([center[0]-axis[0]*Math.max(...pts.map(p=>(p[0]-center[0])*axis[0]+(p[1]-center[1])*axis[1])),center[1]-axis[1]*Math.max(...pts.map(p=>(p[0]-center[0])*axis[0]+(p[1]-center[1])*axis[1])),wallHeight+roofH]);
  const ridgeB=camera([center[0]+axis[0]*Math.max(...pts.map(p=>(p[0]-center[0])*axis[0]+(p[1]-center[1])*axis[1])),center[1]+axis[1]*Math.max(...pts.map(p=>(p[0]-center[0])*axis[0]+(p[1]-center[1])*axis[1])),face.height+roofH]);
  ctx.beginPath();ctx.moveTo(ridgeA[0],ridgeA[1]);ctx.lineTo(ridgeB[0],ridgeB[1]);ctx.strokeStyle='#554b40';ctx.lineWidth=Math.max(.8,scale*.11);ctx.stroke();
  return true;
