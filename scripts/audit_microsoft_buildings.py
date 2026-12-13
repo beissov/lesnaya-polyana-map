@@ -86,7 +86,7 @@ def main():
         },ensure_ascii=False,indent=2))
         return 0
     total_bytes=sum(int(float(re.match(r"\s*([\d.]+)",r["Size"]).group(1))*
-                     (1024**({"B":0,"KB":1,"MB":2,"GB":3}[re.search(r"(B|KB|MB|GB)\s*$",r["Size"]).group(1)]))) for r in rows)
+                     (1024**({"B":0,"KB":1,"MB":2,"GB":3}[re.search(r"(GB|MB|KB|B)\s*$",r["Size"]).group(1)]))) for r in rows)
     print("Regions:",[r["Location"] for r in rows],"download bytes:",total_bytes)
     if total_bytes > 900*1024*1024:
         raise RuntimeError(f"Safety stop: selected source files total {total_bytes/1024/1024:.1f} MB (>900 MB)")
