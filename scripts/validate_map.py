@@ -22,6 +22,8 @@ if not match:
 data = json.loads(match.group(1))
 features = data.get("features", [])
 counts = data.get("meta", {}).get("counts", {})
+if counts.get("features") != len(features):
+    raise SystemExit(f"FAIL: total feature count mismatch: metadata={counts.get('features')} actual={len(features)}")
 actual = {kind: sum(1 for f in features if f.get("type") == kind)
           for kind in ("building", "road", "poi")}
 keys = {"building": "buildings", "road": "roads", "poi": "poi"}
