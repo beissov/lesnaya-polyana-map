@@ -65,7 +65,7 @@ const landscapeTypes = Object.fromEntries(
   ])
 );
 if (landscape.paths.length < 2 || !landscapeTypes.tree || !landscapeTypes.lamp ||
-    !landscapeTypes.bench || !landscapeTypes.bed || !landscapeTypes.bin) {
+    !landscapeTypes.bench || !landscapeTypes.bed || !landscapeTypes.bin || !landscapeTypes.shrub) {
   throw new Error("Landscape layer is missing a required design element: " + JSON.stringify(landscapeTypes));
 }
 for (const item of landscape.items) {
@@ -88,6 +88,6 @@ if (canvasCalls.evenOddFills < footprints) {
 console.log("PASS: map script executed in a browser-like canvas runtime");
 console.log("PASS: rendered multipart buildings and courtyard holes");
 console.log("PASS: perspective camera projects building height and supports rotation");
-console.log("PASS: conceptual landscape layer includes paths, trees, lamps, benches, bins and flowerbeds");
+console.log("PASS: conceptual landscape layer includes paths, trees, lamps, benches, bins, shrubs and flowerbeds");
 console.log("PASS: generated landscape objects avoid mapped building footprints (" + landscape.items.length + " objects)");
 console.log("PASS: " + buildings.length + " building objects / " + footprints + " footprint parts / " + relations.length + " relations");
