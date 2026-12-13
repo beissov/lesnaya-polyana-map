@@ -60,6 +60,6 @@ jobs:
             review/geofabrik_context_audit.json
             review/geofabrik_unmatched_roads.geojson
             review/geofabrik_unmatched_pois.geojson
-            review/geofabrik_unmatched_landscape.geojson
+            review/geofabrik_landscape_candidates.geojson
           if-no-files-found: warn
           retention-days: 14
