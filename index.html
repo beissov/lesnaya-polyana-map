@@ -16,7 +16,8 @@ const BUILDING_EVIDENCE={
   title:'Дом 48',
   sources:[
    {title:'Официальная публикация: дом 48 построен (15.11.2024)',url:'https://www.instagram.com/p/DCZb4vjPJt0/',kind:'official_post'},
-   {title:'Официальная публикация о доме №48 (20.11.2024)',url:'https://www.instagram.com/p/DCmWDicp0_4/',kind:'official_post'}
+   {title:'Официальная публикация о доме №48 (20.11.2024)',url:'https://www.instagram.com/p/DCmWDicp0_4/',kind:'official_post'},
+   {title:'Технический отчёт КЖК по дому 48 с фотофиксацией (сентябрь 2024)',url:'https://khc.kz/wp-content/uploads/2024/10/11.-%D1%81%D0%B5%D0%BD%D1%82%D1%8F%D0%B1%D1%80%D1%8C-24-%D0%9B%D0%B5%D1%81%D0%BD%D0%B0%D1%8F-%D0%BF%D0%BE%D0%BB%D1%8F%D0%BD%D0%BE-48-%D0%95-%D0%9A%D1%83%D1%80%D1%8B%D0%BB%D1%8B%D1%81.pdf#page=31',kind:'construction_report_photo_appendix'}
   ],
   note:'Номер 48 прямо указан в публикации застройщика и совпадает с адресным номером OSM w1499409499. Это надёжная привязка публикации к адресу, но не подтверждение всех деталей фасада: изображения постов нужно визуально сверить перед моделированием.'
  },
@@ -47,24 +48,24 @@ const BUILDING_ARCHITECTURES={
   name:'Дом 49 — очередь 12',
   source:'https://khc.kz/wp-content/uploads/2024/12/%D0%BE%D0%BA%D1%82%D1%8F%D0%B1%D1%80%D1%8C-24-%D0%9B%D0%B5%D1%81%D0%BD%D0%B0%D1%8F-%D0%BF%D0%BE%D0%BB%D1%8F%D0%BD%D0%B0-49-%D0%95-%D0%9A%D1%83%D1%80%D1%8B%D0%BB%D1%8B%D1%81.pdf',
   evidenceLevel:'Адресно подписанные фотографии КЖК и технические характеристики проекта',
-  floors:5,floorHeight:3,wallHeight:15,roof:{shape:'gable',height:1.35,material:'окрашенный профилированный металлический лист под металлочерепицу'},
+  floors:5,floorHeight:3,wallHeight:15,roof:{shape:'gable_inferred',height:1.35,material:'окрашенный профилированный металлический лист под металлочерепицу'},
   footprintArea:2379.7,grossArea:11041.2,apartments:140,commercialArea:1507.2,
   wallMaterial:'Наружные стены — газобетонные блоки D500, толщина 500 мм (по техническому отчёту).',
   facade:'Фасад окрашен в несколько тональностей. На адресных фото КЖК видны светлые, бежевые и тёмно-коричневые секции; точное распределение по каждому фасаду требует привязки ракурсов.',
   roofEvidence:'Чердачная стропильная крыша, деревянные стропила.',
-  confidence:{floors:'high',floorHeight:'high',roofType:'high',roofPitch:'medium',facadePalette:'medium',windowLayout:'medium',entrancePositions:'low',blockCount:'conflicting_document'}
+  confidence:{floors:'high',floorHeight:'high',roofType:'high',roofForm:'low',roofPitch:'medium',facadePalette:'medium',windowLayout:'medium',entrancePositions:'low',blockCount:'conflicting_document'}
  },
  'w1499409499':{
   name:'Дом 48 — очередь 12, блоки 1–3',
   source:'https://khc.kz/wp-content/uploads/2024/10/11.-сентябрь-24-Лесная-поляно-48-Е-Курылыс.pdf',
   evidenceLevel:'Документально подтверждённая конструктивная схема; фасадные детали частично неизвестны',
-  floors:5,floorHeight:3,wallHeight:15,roof:{shape:'gable',height:1.35,material:'окрашенный профилированный металлический лист под металлочерепицу'},
+  floors:5,floorHeight:3,wallHeight:15,roof:{shape:'gable_inferred',height:1.35,material:'окрашенный профилированный металлический лист под металлочерепицу'},
   blocks:3,entrances:5,entranceDistribution:[2,2,1],
   footprintArea:1504,grossArea:6384.3,apartments:110,commercialArea:993.7,
   wallMaterial:'Наружные стены — газобетонные блоки D500, толщина 500 мм (по техническому отчёту).',
   facade:'Фасад окрашен в несколько тональностей; точные цвета и раскладка по плоскостям пока не извлечены.',
   roofEvidence:'Чердачная стропильная крыша, деревянные стропила.',
-  confidence:{floors:'high',floorHeight:'high',blocks:'high',entrances:'high',roofType:'high',roofPitch:'medium',facadeColor:'low',windowLayout:'low',entrancePositions:'low'}
+  confidence:{floors:'high',floorHeight:'high',blocks:'high',entrances:'high',roofType:'high',roofForm:'low',roofPitch:'medium',facadeColor:'low',windowLayout:'low',entrancePositions:'low'}
  }
 };
 const canvas=document.getElementById('map'),ctx=canvas.getContext('2d'),detail=document.getElementById('detail');
@@ -145,7 +146,7 @@ function clipRoofHalf(points,axis,center,sign){
 }
 function drawPitchedRoof(face){
  const f=face.f,k=f.kind||f.tags?.building||'';
- const evidenceRoof=BUILDING_ARCHITECTURES[f.id]?.roof;if(!(evidenceRoof?.shape==='gable'||/house|detached|bungalow/.test(k)||((k==='yes'||k==='residential')&&Number(f.levels||1)<=2))||face.rings.length!==1)return false;
+ const evidenceRoof=BUILDING_ARCHITECTURES[f.id]?.roof;if(!((evidenceRoof?.shape==='gable'||evidenceRoof?.shape==='gable_inferred')||/house|detached|bungalow/.test(k)||((k==='yes'||k==='residential')&&Number(f.levels||1)<=2))||face.rings.length!==1)return false;
  const ring=face.geoRings[0].map(project),pts=ring.slice(0,-1);if(pts.length<4)return false;
  const center=pts.reduce((a,p)=>[a[0]+p[0]/pts.length,a[1]+p[1]/pts.length],[0,0]);
  let xx=0,xy=0,yy=0;for(const p of pts){const x=p[0]-center[0],y=p[1]-center[1];xx+=x*x;xy+=x*y;yy+=y*y}
