@@ -29,11 +29,17 @@ def load_current(area):
     outside=0
     for f in data["features"]:
         if f.get("type")!="building" or len(f.get("coords",[]))<4: continue
-        g=shape({"type":"Polygon","coordinates":[f["coords"]]})
-        if g.is_valid and not g.is_empty:
+        polygon_parts=f.get("polygons") or [[f["coords"]]]
+        geometries=[]
+        for polygon in polygon_parts:
+            try:
+                geometries.append(shape({"type":"Polygon","coordinates":polygon}))
+            except Exception:
+                continue
+        if geometries and all(g.is_valid and not g.is_empty for g in geometries):
             total+=1
-            if area.covers(g.representative_point()):
-                out.append(g)
+            if any(area.covers(g.representative_point()) for g in geometries):
+                out.extend(geometries)
                 if f.get("id"): ids.add(str(f["id"]))
             else:
                 outside+=1
@@ -97,6 +103,7 @@ def main():
       "geofabrik_export_property_keys_sample":raw_property_keys,
       "geofabrik_osm_ids_available":len(fresh_ids),
       "current_map_osm_ids":len(current_ids),
+      "current_map_relation_buildings":sum(1 for f in json.loads(re.search(r"const DATA=(\\{.*?\\});\\s*const canvas=", (ROOT/"index.html").read_text(encoding="utf-8"), re.S).group(1))["features"] if f.get("type")=="building" and f.get("osm_type")=="relation"),
       "matched_by_same_osm_id":matched_by_id,
       "matched_by_geometry_with_2_5m_buffer":matched_by_geometry,
       "current_map_ids_missing_from_latest_extract":sorted(current_ids-fresh_ids),
