@@ -1,0 +1,58 @@
+name: Geofabrik building coverage audit
+
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths:
+      - "scripts/audit_geofabrik_buildings.py"
+      - ".github/workflows/geofabrik-building-audit.yml"
+      - "index.html"
+
+permissions:
+  contents: read
+
+jobs:
+  audit:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - name: Check out main
+        uses: actions/checkout@v4
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Install OSM extraction and geometry tools
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y osmium-tool
+          python -m pip install --disable-pip-version-check -r requirements-audit.txt
+      - name: Download daily Kazakhstan OSM extract
+        run: |
+          mkdir -p review
+          curl -fL --retry 3 --retry-delay 5 \
+            https://download.geofabrik.de/asia/kazakhstan-latest.osm.pbf \
+            -o review/kazakhstan-latest.osm.pbf
+          osmium --version
+      - name: Clip PBF to the map area and retain building objects
+        run: |
+          osmium extract -b 71.360,50.994,71.386,51.012 \
+            --strategy=complete_ways review/kazakhstan-latest.osm.pbf \
+            -o review/kazakhstan_bbox.osm.pbf --overwrite
+          osmium tags-filter review/kazakhstan_bbox.osm.pbf \
+            w/building r/building -o review/kazakhstan_bbox_buildings.osm.pbf --overwrite
+          osmium export review/kazakhstan_bbox_buildings.osm.pbf \
+            -o review/geofabrik_buildings.geojson --overwrite
+      - name: Compare fresh extract with the embedded map
+        run: python scripts/audit_geofabrik_buildings.py
+      - name: Upload review-only report and candidates
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: geofabrik-building-audit
+          path: |
+            review/geofabrik_building_audit.json
+            review/geofabrik_building_candidates.geojson
+          if-no-files-found: warn
+          retention-days: 14
