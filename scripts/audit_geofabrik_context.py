@@ -148,10 +148,11 @@ def main():
         1 for old in road_lines if not any(old.buffer(3).intersects(fresh) for fresh in fresh_road_geometries)
     )
     current_poi_stale = []
+    fresh_poi_and_landscape = pois + landscape
     for feature in current_pois:
         try:
             old = transform(metric, Point(feature["coords"][0]))
-            if not any(metric_geom.buffer(3).distance(old) <= 5 for _, _, _, metric_geom in pois):
+            if not any(metric_geom.buffer(3).distance(old) <= 5 for _, _, _, metric_geom in fresh_poi_and_landscape):
                 current_poi_stale.append({
                     "id": feature.get("id"),
                     "name": feature.get("name"),
