@@ -23,13 +23,16 @@ fi
 WORK=$(mktemp -d)
 trap 'rm -rf "$WORK"' EXIT
 
-osmium extract -b "$BBOX" --strategy=complete_ways \
+osmium extract -b "$BBOX" --strategy=smart \
   "$INPUT" -o "$WORK/bbox.osm.pbf" --overwrite
 
 # Include both tagged building ways and building multipolygon relations.
 osmium tags-filter "$WORK/bbox.osm.pbf" \
   w/building r/building \
   -o "$WORK/buildings.osm.pbf" --overwrite
+
+# Refuse incomplete relation/member geometry before converting it to GeoJSON.
+osmium check-refs --check-relations "$WORK/buildings.osm.pbf"
 
 mkdir -p "$(dirname "$OUTPUT")"
 osmium export "$WORK/buildings.osm.pbf" \
