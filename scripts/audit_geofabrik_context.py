@@ -77,6 +77,7 @@ def main():
                 roads.append((sid, props, geom, transform(metric, geom)))
             elif (
                 any(props.get(key) for key in landscape_keys)
+                or props.get("leisure") in {"park", "garden", "nature_reserve", "recreation_ground", "playground", "pitch"}
                 or props.get("highway") == "street_lamp"
             ) and geom.geom_type in (
                 "Point", "MultiPoint", "LineString", "MultiLineString", "Polygon", "MultiPolygon"
@@ -136,7 +137,7 @@ def main():
                 "osm_id": sid,
                 "review_status": "UNVERIFIED_LANDSCAPE_CANDIDATE",
                 "name": props.get("name"),
-                "category": next((props.get(k) for k in landscape_keys if props.get(k)), "street_lamp"),
+                "category": next((props.get(k) for k in landscape_keys if props.get(k)), props.get("leisure") or "street_lamp"),
                 "tags": {k: v for k, v in props.items() if not k.startswith("@")},
             },
         })
