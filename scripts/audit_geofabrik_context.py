@@ -65,7 +65,8 @@ def main():
         "amenity", "shop", "tourism", "leisure", "office", "healthcare",
         "public_transport", "education", "emergency", "craft", "railway",
     }
-    landscape_keys = {"natural", "landuse", "barrier", "man_made"}
+    landscape_keys = {"natural", "landuse", "landcover", "waterway", "plant", "barrier", "man_made"}
+    landscape_amenities = {"bench", "waste_basket", "fountain", "drinking_water", "bicycle_parking", "picnic_table", "bbq", "shelter", "toilets", "waste_disposal", "lounger"}
     for feature in raw.get("features", []):
         props = feature.get("properties") or {}
         try:
@@ -78,6 +79,7 @@ def main():
             elif (
                 any(props.get(key) for key in landscape_keys)
                 or props.get("leisure") in {"park", "garden", "nature_reserve", "recreation_ground", "playground", "pitch"}
+                or props.get("amenity") in landscape_amenities
                 or props.get("highway") == "street_lamp"
             ) and geom.geom_type in (
                 "Point", "MultiPoint", "LineString", "MultiLineString", "Polygon", "MultiPolygon"
@@ -137,7 +139,7 @@ def main():
                 "osm_id": sid,
                 "review_status": "UNVERIFIED_LANDSCAPE_CANDIDATE",
                 "name": props.get("name"),
-                "category": next((props.get(k) for k in landscape_keys if props.get(k)), props.get("leisure") or "street_lamp"),
+                "category": next((props.get(k) for k in landscape_keys if props.get(k)), props.get("leisure") or props.get("amenity") or "street_lamp"),
                 "tags": {k: v for k, v in props.items() if not k.startswith("@")},
             },
         })
