@@ -12,6 +12,10 @@ on:
 permissions:
   contents: read
 
+concurrency:
+  group: geofabrik-building-audit-${{ github.ref }}
+  cancel-in-progress: true
+
 jobs:
   audit:
     runs-on: ubuntu-latest
@@ -34,7 +38,9 @@ jobs:
           curl -fL --retry 8 --retry-all-errors --retry-delay 8 --connect-timeout 30 --max-time 900 \
             https://download.geofabrik.de/asia/kazakhstan-latest.osm.pbf \
             -o review/kazakhstan-latest.osm.pbf
+          test "$(stat -c %s review/kazakhstan-latest.osm.pbf)" -gt 100000000
           osmium --version
+          osmium fileinfo -e review/kazakhstan-latest.osm.pbf
       - name: Clip PBF to the map area and retain building objects
         run: |
           osmium extract -b 71.360,50.994,71.386,51.012 \
