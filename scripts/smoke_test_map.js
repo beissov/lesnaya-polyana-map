@@ -7,11 +7,11 @@ const html = fs.readFileSync("index.html", "utf8");
 const match = html.match(/<script>([\s\S]*?)<\/script>/i);
 if (!match) throw new Error("Inline map script not found");
 
-const canvasCalls = { evenOddFills: 0 };
+const canvasCalls = { evenOddFills: 0, labelDraws: 0 };
 const ctx = new Proxy({
   setTransform(){}, clearRect(){}, fillRect(){}, save(){}, restore(){},
   beginPath(){}, moveTo(){}, lineTo(){}, closePath(){}, stroke(){},
-  arc(){}, fillText(){}, strokeText(){}, measureText(value){ return { width: String(value).length * 6 }; },
+  arc(){}, fillText(){ canvasCalls.labelDraws++; }, strokeText(){}, measureText(value){ return { width: String(value).length * 6 }; },
   fill(rule){ if (rule === "evenodd") canvasCalls.evenOddFills++; }
 }, { get(target, key){ return key in target ? target[key] : ()=>{}; } });
 
@@ -57,6 +57,14 @@ sandbox.rotateCamera(-0.35);
 
 if (typeof sandbox.makeBuildingFaces !== "function" || typeof sandbox.drawPitchedRoof !== "function") {
   throw new Error("Detailed architectural building renderer is not available");
+}
+if (typeof sandbox.drawBuildingLabels !== "function") {
+  throw new Error("Readable building-number overlay is not available");
+}
+sandbox.zoom(2);
+sandbox.drawBuildingLabels();
+if (canvasCalls.labelDraws < 50) {
+  throw new Error("Building-number overlay did not draw enough address labels: " + canvasCalls.labelDraws);
 }
 const buildingFaces = sandbox.makeBuildingFaces();
 const roofFaces = buildingFaces.filter(face => face.kind === "roof");
@@ -123,6 +131,7 @@ if (canvasCalls.evenOddFills < footprints) {
 }
 console.log("PASS: map script executed in a browser-like canvas runtime");
 console.log("PASS: rendered multipart buildings and courtyard holes");
+console.log("PASS: readable building-number overlay draws " + canvasCalls.labelDraws + " label texts above the geometry");
 console.log("PASS: perspective camera projects building height and supports rotation");
 console.log("PASS: " + roofFaces.length + " roofs retain real footprints; " + pitchedRoofs.length + " low-rise roofs receive pitched geometry");
 console.log("PASS: conceptual landscape layer includes paths, trees, lamps, benches, bins, shrubs and flowerbeds");
