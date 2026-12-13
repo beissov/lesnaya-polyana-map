@@ -47,12 +47,13 @@ if (typeof sandbox.camera !== "function" || typeof sandbox.world !== "function")
 const ground = sandbox.camera(sandbox.world([71.373, 51.003], 0));
 const roof = sandbox.camera(sandbox.world([71.373, 51.003], 15));
 if (!(roof[1] < ground[1])) throw new Error("Building height does not project upward in 3D");
-const oldYaw = sandbox.yaw;
 const beforeTurn = sandbox.camera(sandbox.world([71.380, 51.006], 0));
-sandbox.yaw = oldYaw + 0.35;
+sandbox.rotateCamera(0.35);
 const afterTurn = sandbox.camera(sandbox.world([71.380, 51.006], 0));
-if (Math.abs(beforeTurn[0] - afterTurn[0]) < 1) throw new Error("Camera rotation does not change projected geometry");
-sandbox.yaw = oldYaw;
+if (Math.hypot(beforeTurn[0] - afterTurn[0], beforeTurn[1] - afterTurn[1]) < 1) {
+  throw new Error("Camera rotation does not change projected geometry");
+}
+sandbox.rotateCamera(-0.35);
 
 const buildings = data.features.filter(f => f.type === "building");
 const relations = buildings.filter(f => f.osm_type === "relation");
