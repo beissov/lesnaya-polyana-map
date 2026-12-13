@@ -98,7 +98,7 @@ canvas.addEventListener('pointermove',e=>{if(!drag)return;const dx=e.clientX-dra
 canvas.addEventListener('pointerup',e=>{if(drag&&!drag.moved){const r=canvas.getBoundingClientRect();show(hit(e.clientX-r.left,e.clientY-r.top))}drag=null});
 canvas.addEventListener('wheel',e=>{e.preventDefault();zoom(e.deltaY<0?1.16:.86,e.offsetX,e.offsetY)},{passive:false});
 document.getElementById('plus').onclick=()=>zoom(1.22);document.getElementById('minus').onclick=()=>zoom(.82);document.getElementById('turnLeft').onclick=()=>rotateCamera(-.16);document.getElementById('turnRight').onclick=()=>rotateCamera(.16);document.getElementById('tiltUp').onclick=()=>tiltCamera(.1);document.getElementById('tiltDown').onclick=()=>tiltCamera(-.1);document.getElementById('home').onclick=()=>{panX=panY=0;scale=base;yaw=-.62;elevation=.68;draw()};
-['buildings','roads','pois','labels','three'].forEach(id=>document.getElementById(id).onchange=draw);
+['buildings','roads','pois','labels','three','landscape'].forEach(id=>document.getElementById(id).onchange=draw);
 document.getElementById('search').addEventListener('input',e=>{const q=e.target.value.trim().toLowerCase();if(!q){show(null);return}const f=features.find(f=>[f.name,f.house,f.street,f.kind].some(s=>String(s||'').toLowerCase().includes(q)));if(f){selected=f;const p=screen(f.type==='building'?centroid(f.coords):(f.type==='road'?f.coords[Math.floor(f.coords.length/2)]:f.coords[0]),f.type==='building'?buildingHeight(f)/2:0);panX+=W/2-p[0];panY+=H*.57-p[1];zoom(1.2);show(f)}});
 window.addEventListener('resize',resize);resize();scale=base;draw();
 </script></body></html>
