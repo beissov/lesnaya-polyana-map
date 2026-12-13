@@ -52,7 +52,10 @@ def load_osm_buildings():
         if len(coords)<4:
             continue
         try:
-            g=shape({"type":"Polygon","coordinates":[coords]})
+            polygons=f.get("polygons")
+            geometry=({"type":"MultiPolygon","coordinates":polygons}
+                      if polygons else {"type":"Polygon","coordinates":[coords]})
+            g=shape(geometry)
             if g.is_valid and not g.is_empty:
                 feats.append((f,g))
         except Exception:
