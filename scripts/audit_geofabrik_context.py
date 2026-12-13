@@ -16,7 +16,7 @@ EXPORTED = ROOT / "review" / "geofabrik_context.geojson"
 REPORT = ROOT / "review" / "geofabrik_context_audit.json"
 ROADS_OUT = ROOT / "review" / "geofabrik_unmatched_roads.geojson"
 POIS_OUT = ROOT / "review" / "geofabrik_unmatched_pois.geojson"
-LANDSCAPE_OUT = ROOT / "review" / "geofabrik_unmatched_landscape.geojson"
+LANDSCAPE_OUT = ROOT / "review" / "geofabrik_landscape_candidates.geojson"
 
 
 def metric(x, y, z=None):
