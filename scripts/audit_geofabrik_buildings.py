@@ -103,7 +103,7 @@ def main():
       "geofabrik_export_property_keys_sample":raw_property_keys,
       "geofabrik_osm_ids_available":len(fresh_ids),
       "current_map_osm_ids":len(current_ids),
-      "current_map_relation_buildings":sum(1 for f in json.loads(re.search(r"const DATA=(\\{.*?\\});\\s*const canvas=", (ROOT/"index.html").read_text(encoding="utf-8"), re.S).group(1))["features"] if f.get("type")=="building" and f.get("osm_type")=="relation"),
+"current_map_relation_buildings":sum(1 for osm_id in current_ids if osm_id.startswith("r")),
       "matched_by_same_osm_id":matched_by_id,
       "matched_by_geometry_with_2_5m_buffer":matched_by_geometry,
       "current_map_ids_missing_from_latest_extract":sorted(current_ids-fresh_ids),
