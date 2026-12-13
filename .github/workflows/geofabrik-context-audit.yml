@@ -1,0 +1,64 @@
+name: Geofabrik roads and POI coverage audit
+
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths:
+      - "scripts/extract_osm_context.sh"
+      - "scripts/audit_geofabrik_context.py"
+      - ".github/workflows/geofabrik-context-audit.yml"
+      - "index.html"
+
+permissions:
+  contents: read
+
+concurrency:
+  group: geofabrik-context-audit-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  audit:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Install OSM and geometry tools
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y osmium-tool
+          python -m pip install --disable-pip-version-check -r requirements-audit.txt
+      - name: Prepare cached extract
+        run: mkdir -p review
+      - id: cache-key
+        run: echo "date=$(date -u +%Y-%m-%d)" >> "$GITHUB_OUTPUT"
+      - uses: actions/cache@v4
+        with:
+          path: review/kazakhstan-latest.osm.pbf
+          key: geofabrik-kazakhstan-${{ steps.cache-key.outputs.date }}
+      - name: Download daily Kazakhstan extract if cache is empty
+        run: |
+          if [ ! -s review/kazakhstan-latest.osm.pbf ]; then
+            touch review/kazakhstan-latest.osm.pbf
+            curl -C - -fL --retry 8 --retry-all-errors --retry-delay 8 --retry-max-time 1800 --connect-timeout 30 --max-time 900 https://download.geofabrik.de/asia/kazakhstan-latest.osm.pbf -o review/kazakhstan-latest.osm.pbf
+          fi
+          test "$(stat -c %s review/kazakhstan-latest.osm.pbf)" -gt 100000000
+          osmium fileinfo -e review/kazakhstan-latest.osm.pbf
+      - name: Extract road network and POIs
+        run: bash scripts/extract_osm_context.sh review/kazakhstan-latest.osm.pbf '71.360,50.994,71.386,51.012' review/geofabrik_context.geojson
+      - name: Compare fresh data with the map
+        run: python scripts/audit_geofabrik_context.py
+      - name: Upload review-only candidates
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: geofabrik-roads-poi-audit
+          path: |
+            review/geofabrik_context_audit.json
+            review/geofabrik_unmatched_roads.geojson
+            review/geofabrik_unmatched_pois.geojson
+          if-no-files-found: warn
+          retention-days: 14
