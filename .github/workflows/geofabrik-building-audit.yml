@@ -47,7 +47,8 @@ jobs:
       - name: Download daily Kazakhstan OSM extract when cache is empty
         run: |
           if [ ! -s review/kazakhstan-latest.osm.pbf ]; then
-            curl -fL --retry 8 --retry-all-errors --retry-delay 8 --connect-timeout 30 --max-time 900 \
+            touch review/kazakhstan-latest.osm.pbf
+            curl -C - -fL --retry 8 --retry-all-errors --retry-delay 8 --retry-max-time 1800 --connect-timeout 30 --max-time 900 \
               https://download.geofabrik.de/asia/kazakhstan-latest.osm.pbf \
               -o review/kazakhstan-latest.osm.pbf
           else
