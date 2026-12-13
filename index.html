@@ -34,12 +34,25 @@ const BUILDING_EVIDENCE={
   status:'address_reference_only',
   title:'Дом 49',
   sources:[
-   {title:'Официальная публикация о доме №49 (18.11.2024)',url:'https://www.instagram.com/p/DChMditoBDZ/',kind:'official_post'}
+   {title:'Официальная публикация о доме №49 (18.11.2024)',url:'https://www.instagram.com/p/DChMditoBDZ/',kind:'official_post'},
+   {title:'Технический отчёт КЖК с адресными фотографиями дома №49 (октябрь 2024)',url:'https://khc.kz/wp-content/uploads/2024/12/%D0%BE%D0%BA%D1%82%D1%8F%D0%B1%D1%80%D1%8C-24-%D0%9B%D0%B5%D1%81%D0%BD%D0%B0%D1%8F-%D0%BF%D0%BE%D0%BB%D1%8F%D0%BD%D0%B0-49-%D0%95-%D0%9A%D1%83%D1%80%D1%8B%D0%BB%D1%8B%D1%81.pdf#page=33',kind:'address_verified_construction_photos'},
+   {title:'Фото дома №49, ракурс 2 (25.10.2024)',url:'https://khc.kz/wp-content/uploads/2024/12/%D0%BE%D0%BA%D1%82%D1%8F%D0%B1%D1%80%D1%8C-24-%D0%9B%D0%B5%D1%81%D0%BD%D0%B0%D1%8F-%D0%BF%D0%BE%D0%BB%D1%8F%D0%BD%D0%B0-49-%D0%95-%D0%9A%D1%83%D1%80%D1%8B%D0%BB%D1%8B%D1%81.pdf#page=32',kind:'address_verified_photo'},
+   {title:'Фото дома №49, ракурс 3 (25.10.2024)',url:'https://khc.kz/wp-content/uploads/2024/12/%D0%BE%D0%BA%D1%82%D1%8F%D0%B1%D1%80%D1%8C-24-%D0%9B%D0%B5%D1%81%D0%BD%D0%B0%D1%8F-%D0%BF%D0%BE%D0%BB%D1%8F%D0%BD%D0%B0-49-%D0%95-%D0%9A%D1%83%D1%80%D1%8B%D0%BB%D1%8B%D1%81.pdf#page=35',kind:'address_verified_photo'}
   ],
-  note:'Застройщик прямо называет дом №49, что помогает подтвердить адрес. Полученное текстовое содержимое публикации описывает планировку квартиры, а не фасад; использовать его как источник архитектуры нельзя.'
+  note:'Технический отчёт КЖК за октябрь 2024 года содержит фотографии с явной подписью «Лесная поляна дом #49» и датой 25.10.2024. Это адресно подтверждённые фотографии фасада. На них видны пять жилых этажей и многоцветная отделка секций; для точного сопоставления окон и входов с каждой стороной OSM-контура нужна фотосверка по ракурсам.'
  }
 };
 const BUILDING_ARCHITECTURES={
+ 'w1499409500':{
+  name:'Дом 49 — очередь 12',
+  source:'https://khc.kz/wp-content/uploads/2024/12/%D0%BE%D0%BA%D1%82%D1%8F%D0%B1%D1%80%D1%8C-24-%D0%9B%D0%B5%D1%81%D0%BD%D0%B0%D1%8F-%D0%BF%D0%BE%D0%BB%D1%8F%D0%BD%D0%B0-49-%D0%95-%D0%9A%D1%83%D1%80%D1%8B%D0%BB%D1%8B%D1%81.pdf',
+  evidenceLevel:'Адресно подписанные фотографии КЖК и технические характеристики проекта',
+  floors:5,floorHeight:3,wallHeight:15,roof:{shape:'gable',height:1.35,material:'окрашенный профилированный металлический лист под металлочерепицу'},
+  footprintArea:2379.7,grossArea:11041.2,apartments:140,commercialArea:1507.2,
+  facade:'Фасад окрашен в несколько тональностей. На адресных фото КЖК видны светлые, бежевые и тёмно-коричневые секции; точное распределение по каждому фасаду требует привязки ракурсов.',
+  roofEvidence:'Чердачная стропильная крыша, деревянные стропила.',
+  confidence:{floors:'high',floorHeight:'high',roofType:'high',roofPitch:'medium',facadePalette:'medium',windowLayout:'medium',entrancePositions:'low',blockCount:'conflicting_document'}
+ },
  'w1499409499':{
   name:'Дом 48 — очередь 12, блоки 1–3',
   source:'https://khc.kz/wp-content/uploads/2024/10/11.-сентябрь-24-Лесная-поляно-48-Е-Курылыс.pdf',
