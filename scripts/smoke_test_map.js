@@ -55,6 +55,26 @@ if (Math.hypot(beforeTurn[0] - afterTurn[0], beforeTurn[1] - afterTurn[1]) < 1) 
 }
 sandbox.rotateCamera(-0.35);
 
+if (typeof sandbox.buildLandscapeDesign !== "function" || typeof sandbox.landscapeBlocked !== "function") {
+  throw new Error("Landscape design layer is not available");
+}
+const landscape = sandbox.buildLandscapeDesign();
+const landscapeTypes = Object.fromEntries(
+  [...new Set(landscape.items.map(item => item.type))].map(type => [
+    type, landscape.items.filter(item => item.type === type).length
+  ])
+);
+if (landscape.paths.length < 2 || !landscapeTypes.tree || !landscapeTypes.lamp ||
+    !landscapeTypes.bench || !landscapeTypes.bed || !landscapeTypes.bin) {
+  throw new Error("Landscape layer is missing a required design element: " + JSON.stringify(landscapeTypes));
+}
+for (const item of landscape.items) {
+  const point = sandbox.project(item.p);
+  if (sandbox.landscapeBlocked(point[0], point[1])) {
+    throw new Error("A proposed landscape object overlaps a building footprint");
+  }
+}
+
 const buildings = data.features.filter(f => f.type === "building");
 const relations = buildings.filter(f => f.osm_type === "relation");
 const footprints = buildings.reduce((n, f) => n + (f.polygons ? f.polygons.length : 1), 0);
@@ -68,4 +88,6 @@ if (canvasCalls.evenOddFills < footprints) {
 console.log("PASS: map script executed in a browser-like canvas runtime");
 console.log("PASS: rendered multipart buildings and courtyard holes");
 console.log("PASS: perspective camera projects building height and supports rotation");
+console.log("PASS: conceptual landscape layer includes paths, trees, lamps, benches, bins and flowerbeds");
+console.log("PASS: generated landscape objects avoid mapped building footprints (" + landscape.items.length + " objects)");
 console.log("PASS: " + buildings.length + " building objects / " + footprints + " footprint parts / " + relations.length + " relations");
