@@ -74,6 +74,18 @@ for (const item of landscape.items) {
     throw new Error("A proposed landscape object overlaps a building footprint");
   }
 }
+for (const line of landscape.paths) {
+  for (let i = 1; i < line.length; i++) {
+    const a = sandbox.project(line[i - 1]), b = sandbox.project(line[i]);
+    const steps = Math.max(1, Math.ceil(Math.hypot(b[0] - a[0], b[1] - a[1]) / 4));
+    for (let j = 0; j <= steps; j++) {
+      const t = j / steps;
+      if (sandbox.landscapeBlocked(a[0] + (b[0] - a[0]) * t, a[1] + (b[1] - a[1]) * t)) {
+        throw new Error("A proposed pedestrian path lacks clearance from a building footprint");
+      }
+    }
+  }
+}
 const landscapeToggle = sandbox.document.getElementById("landscape");
 if (typeof landscapeToggle.onchange !== "function") {
   throw new Error("Landscape visibility toggle is not wired");
@@ -100,6 +112,6 @@ console.log("PASS: map script executed in a browser-like canvas runtime");
 console.log("PASS: rendered multipart buildings and courtyard holes");
 console.log("PASS: perspective camera projects building height and supports rotation");
 console.log("PASS: conceptual landscape layer includes paths, trees, lamps, benches, bins, shrubs and flowerbeds");
-console.log("PASS: generated landscape objects avoid mapped building footprints (" + landscape.items.length + " objects)");
+console.log("PASS: generated landscape objects and pedestrian paths maintain clearance from mapped buildings");
 console.log("PASS: landscape layer visibility toggle works");
 console.log("PASS: " + buildings.length + " building objects / " + footprints + " footprint parts / " + relations.length + " relations");
