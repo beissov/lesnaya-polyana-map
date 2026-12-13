@@ -31,7 +31,7 @@ jobs:
       - name: Download daily Kazakhstan OSM extract
         run: |
           mkdir -p review
-          curl -fL --retry 3 --retry-delay 5 \
+          curl -fL --retry 8 --retry-all-errors --retry-delay 8 --connect-timeout 30 --max-time 900 \
             https://download.geofabrik.de/asia/kazakhstan-latest.osm.pbf \
             -o review/kazakhstan-latest.osm.pbf
           osmium --version
