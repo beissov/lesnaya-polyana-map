@@ -85,6 +85,8 @@ def main():
       "bbox":{"west":WEST,"south":SOUTH,"east":EAST,"north":NORTH},
       "current_map_osm_buildings":len(current),
       "geofabrik_building_polygons_in_bbox":len(seen),
+      "geofabrik_osm_ids_available":len(fresh_ids),
+      "current_map_osm_ids":len(current_ids),
       "matched_by_same_osm_id":matched_by_id,
       "matched_by_geometry_with_2_5m_buffer":matched_by_geometry,
       "current_map_ids_missing_from_latest_extract":len(current_ids-fresh_ids),
