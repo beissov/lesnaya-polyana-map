@@ -47,12 +47,23 @@ def add(name, result, notes=None):
 
 
 def test_openaerialmap():
+    catalog = request("https://api.imagery.hotosm.org/stac/collections", timeout=20, max_bytes=4_000_000)
+    if catalog.get("ok"):
+        try:
+            collection_obj = json.loads(catalog["data"])
+            catalog["collection_ids"] = [x.get("id") for x in collection_obj.get("collections", [])]
+        except Exception as e:
+            catalog["ok"] = False
+            catalog["parse_error"] = str(e)
+    add("OpenAerialMap STAC collection catalog", catalog,
+        "Catalog is inspected to distinguish aerial imagery from elevation and other ancillary collections.")
+
     url = "https://api.imagery.hotosm.org/stac/search?" + urllib.parse.urlencode({
-        "bbox": BBOX, "limit": "100"
+        "bbox": BBOX, "limit": "100", "collections": "openaerialmap"
     })
-    r = request(url, timeout=40, max_bytes=8_000_000)
+    r = request(url, timeout=25, max_bytes=8_000_000)
     if not r.get("ok"):
-        add("OpenAerialMap STAC imagery search", r)
+        add("OpenAerialMap imagery collection search", r)
         return
     try:
         obj = json.loads(r["data"])
@@ -62,6 +73,7 @@ def test_openaerialmap():
         r["next_page_available"] = any(link.get("rel") == "next" for link in obj.get("links", []))
         r["items"] = [{
             "id": item.get("id"),
+            "collection": item.get("collection"),
             "datetime": (item.get("properties") or {}).get("datetime"),
             "gsd": (item.get("properties") or {}).get("gsd") or (item.get("properties") or {}).get("eo:gsd"),
             "license": (item.get("properties") or {}).get("license"),
@@ -71,8 +83,9 @@ def test_openaerialmap():
     except Exception as e:
         r["ok"] = False
         r["parse_error"] = str(e)
-    add("OpenAerialMap STAC imagery search", r,
-        "Exact target bbox queried. A returned item is only a candidate until its footprint, acquisition date, GSD, license and downloadable asset are checked.")
+    add("OpenAerialMap imagery collection search", r,
+        "Exact target bbox queried in the aerial imagery collection only. Returned items still require footprint, date, GSD, license and asset validation.")
+
 
 
 def test_nipd():
