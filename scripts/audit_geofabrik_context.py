@@ -35,7 +35,7 @@ def main():
     if not EXPORTED.exists():
         raise RuntimeError(f"Missing {EXPORTED}")
     html = (ROOT / "index.html").read_text(encoding="utf-8")
-    match = re.search(r"const DATA=(\\{.*?\\});\\s*const canvas=", html, re.S)
+    match = re.search(r"const DATA=(\{.*?\});\s*const canvas=", html, re.S)
     if not match:
         raise RuntimeError("Embedded map DATA not found")
     data = json.loads(match.group(1))
@@ -43,7 +43,7 @@ def main():
 
     current_roads = [f for f in data["features"] if f.get("type") == "road"]
     current_pois = [f for f in data["features"] if f.get("type") == "poi"]
-    road_ids = {f["id"] for f in current_roads if re.match(r"^[wrn]\\d+$", f.get("id", ""))}
+    road_ids = {f["id"] for f in current_roads if re.match(r"^[wrn]\d+$", f.get("id", ""))}
     road_lines, poi_points = [], []
     for feature in current_roads:
         try:
