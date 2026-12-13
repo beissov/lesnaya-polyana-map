@@ -39,7 +39,7 @@ function makeBuildingFaces(){const faces=[];if(!document.getElementById('buildin
  for(const f of features){if(f.type!=='building'||f.coords.length<4)continue;const h=document.getElementById('three').checked?buildingHeight(f):0;const polygons=f.polygons||[[f.coords]];
  for(const polygon of polygons){const outer=polygon[0];if(!outer||outer.length<4)continue;
  if(h>0){for(let i=0;i<outer.length-1;i++){const a=outer[i],b=outer[i+1],va=world(a,0),vb=world(b,0),vbt=world(b,h),vat=world(a,h),pts=[camera(va),camera(vb),camera(vbt),camera(vat)];const depth=averageDepth(pts);faces.push({depth,kind:'wall',f,pts,edge:[a,b],height:h});}
- const rings=polygon.map(r=>r.map(p=>camera(world(p,h))));const roofPts=rings[0];faces.push({depth:averageDepth(roofPts),kind:'roof',f,rings,pts:roofPts});
+ const rings=polygon.map(r=>r.map(p=>camera(world(p,h))));const roofPts=rings[0];faces.push({depth:averageDepth(roofPts),kind:'roof',f,rings,geoRings:polygon,pts:roofPts});
  }else{const rings=polygon.map(r=>r.map(p=>camera(world(p,0))));faces.push({depth:averageDepth(rings[0]),kind:'flat',f,rings,pts:rings[0]})}
  }}
  return faces.sort((a,b)=>a.depth-b.depth);
@@ -84,7 +84,7 @@ function clipRoofHalf(points,axis,center,sign){
 function drawPitchedRoof(face){
  const f=face.f,k=f.kind||f.tags?.building||'';
  if(!(/house|detached|bungalow/.test(k)||((k==='yes'||k==='residential')&&Number(f.levels||1)<=2))||face.rings.length!==1)return false;
- const ring=face.rings[0].map(project),pts=ring.slice(0,-1);if(pts.length<4)return false;
+ const ring=face.geoRings[0].map(project),pts=ring.slice(0,-1);if(pts.length<4)return false;
  const center=pts.reduce((a,p)=>[a[0]+p[0]/pts.length,a[1]+p[1]/pts.length],[0,0]);
  let xx=0,xy=0,yy=0;for(const p of pts){const x=p[0]-center[0],y=p[1]-center[1];xx+=x*x;xy+=x*y;yy+=y*y}
  const angle=.5*Math.atan2(2*xy,xx-yy),axis=[Math.cos(angle),Math.sin(angle)],normal=[-axis[1],axis[0]];
