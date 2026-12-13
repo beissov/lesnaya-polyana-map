@@ -1,0 +1,56 @@
+#!/usr/bin/env node
+// Runtime smoke test for the self-contained map without network or browser dependencies.
+const fs = require("node:fs");
+const vm = require("node:vm");
+
+const html = fs.readFileSync("index.html", "utf8");
+const match = html.match(/<script>([\s\S]*?)<\/script>/i);
+if (!match) throw new Error("Inline map script not found");
+
+const canvasCalls = { evenOddFills: 0 };
+const ctx = new Proxy({
+  setTransform(){}, clearRect(){}, fillRect(){}, save(){}, restore(){},
+  beginPath(){}, moveTo(){}, lineTo(){}, closePath(){}, stroke(){},
+  arc(){}, fillText(){}, strokeText(){},
+  fill(rule){ if (rule === "evenodd") canvasCalls.evenOddFills++; }
+}, { get(target, key){ return key in target ? target[key] : ()=>{}; } });
+
+const elements = new Map();
+function element(id){
+  if (!elements.has(id)) {
+    elements.set(id, {
+      checked: true, value: "", textContent: "",
+      classList: { add(){}, remove(){} },
+      addEventListener(){}, setPointerCapture(){},
+      getBoundingClientRect(){ return { width: 1280, height: 720, left: 0, top: 0 }; },
+      getContext(){ return ctx; }
+    });
+  }
+  return elements.get(id);
+}
+
+const sandbox = {
+  console,
+  Math,
+  devicePixelRatio: 1,
+  document: { getElementById: element },
+  window: { addEventListener(){} }
+};
+vm.runInNewContext(match[1], sandbox, { filename: "index.html:inline-script" });
+
+const dataMatch = match[1].match(/const DATA=(\{[\s\S]*?\});\nconst canvas=/);
+if (!dataMatch) throw new Error("Embedded DATA block not found by smoke test");
+const data = JSON.parse(dataMatch[1]);
+const buildings = data.features.filter(f => f.type === "building");
+const relations = buildings.filter(f => f.osm_type === "relation");
+const footprints = buildings.reduce((n, f) => n + (f.polygons ? f.polygons.length : 1), 0);
+
+if (buildings.length !== 162) throw new Error("Expected 162 building objects, got " + buildings.length);
+if (relations.length !== 11) throw new Error("Expected 11 multipolygon relations, got " + relations.length);
+if (footprints !== 172) throw new Error("Expected 172 outer footprints, got " + footprints);
+if (canvasCalls.evenOddFills < footprints) {
+  throw new Error("Not all polygon parts were rendered with even-odd fill: " + canvasCalls.evenOddFills);
+}
+console.log("PASS: map script executed in a browser-like canvas runtime");
+console.log("PASS: rendered multipart buildings and courtyard holes");
+console.log("PASS: " + buildings.length + " building objects / " + footprints + " footprint parts / " + relations.length + " relations");
