@@ -18,20 +18,26 @@ def to_m(x,y,z=None):
     return ((np.asarray(x)-(WEST+EAST)/2)*111320.0*math.cos(math.radians((SOUTH+NORTH)/2)),
             (np.asarray(y)-(SOUTH+NORTH)/2)*111320.0)
 
-def load_current():
+def load_current(area):
     html=(ROOT/"index.html").read_text(encoding="utf-8")
     m=re.search(r"const DATA=(\{.*?\});\s*const canvas=",html,re.S)
     if not m: raise RuntimeError("Embedded map DATA object not found")
     data=json.loads(m.group(1))
     out=[]
     ids=set()
+    total=0
+    outside=0
     for f in data["features"]:
         if f.get("type")!="building" or len(f.get("coords",[]))<4: continue
         g=shape({"type":"Polygon","coordinates":[f["coords"]]})
         if g.is_valid and not g.is_empty:
-            out.append(g)
-            if f.get("id"): ids.add(str(f["id"]))
-    return out, ids
+            total+=1
+            if area.covers(g.representative_point()):
+                out.append(g)
+                if f.get("id"): ids.add(str(f["id"]))
+            else:
+                outside+=1
+    return out, ids, total, outside
 
 def main():
     if not EXPORTED.exists(): raise RuntimeError(f"Missing {EXPORTED}; run osmium export first")
@@ -39,7 +45,7 @@ def main():
     features=raw.get("features",[])
     raw_property_keys=sorted({k for f in features[:10] for k in (f.get("properties") or {}).keys()})
     area=box(WEST,SOUTH,EAST,NORTH)
-    current,current_ids=load_current()
+    current,current_ids,current_total,current_outside=load_current(area)
     current_m=[transform(to_m,g) for g in current]
     seen=[]; malformed=0
     for f in features:
@@ -84,7 +90,9 @@ def main():
       "status":"COMPLETED_REQUIRES_REVIEW",
       "source":"Geofabrik daily Kazakhstan OpenStreetMap PBF",
       "bbox":{"west":WEST,"south":SOUTH,"east":EAST,"north":NORTH},
-      "current_map_osm_buildings":len(current),
+      "current_map_osm_buildings_total":current_total,
+      "current_map_buildings_in_bbox":len(current),
+      "current_map_buildings_outside_bbox":current_outside,
       "geofabrik_building_polygons_in_bbox":len(seen),
       "geofabrik_export_property_keys_sample":raw_property_keys,
       "geofabrik_osm_ids_available":len(fresh_ids),
