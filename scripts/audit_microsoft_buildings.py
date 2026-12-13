@@ -155,3 +155,5 @@ if __name__=="__main__":
     try: sys.exit(main())
     except Exception as e:
         print("AUDIT FAILED:",repr(e),file=sys.stderr); sys.exit(1)
+
+# Trigger audit workflow after its first registration on the default branch.
