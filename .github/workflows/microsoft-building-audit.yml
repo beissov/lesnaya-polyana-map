@@ -5,6 +5,7 @@ on:
     branches: [main]
     paths:
       - "scripts/audit_microsoft_buildings.py"
+      - "requirements-audit.txt"
       - "index.html"
       - ".github/workflows/microsoft-building-audit.yml"
   workflow_dispatch:
@@ -23,8 +24,8 @@ jobs:
         uses: actions/setup-python@v5
         with:
           python-version: "3.12"
-      - name: Install geometry library
-        run: python -m pip install --disable-pip-version-check shapely
+      - name: Install pinned geometry dependencies
+        run: python -m pip install --disable-pip-version-check -r requirements-audit.txt
       - name: Compare Microsoft footprints with current OSM buildings
         run: python scripts/audit_microsoft_buildings.py
       - name: Upload review candidates and audit report
