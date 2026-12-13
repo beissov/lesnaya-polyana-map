@@ -71,7 +71,7 @@ function buildLandscapeDesign(){if(landscapeCache)return landscapeCache;const it
    if(['residential','living_street','tertiary'].includes(road.kind))sample(34,(x,y,tx,ty,nx,ny)=>{for(const side of [-1,1])add('tree',x+nx*side*(width*.5+5.1),y+ny*side*(width*.5+5.1),Math.atan2(ty,tx))});
    sample(48,(x,y,tx,ty,nx,ny,d)=>{const side=(Math.floor(d/48)%2)?1:-1;add('lamp',x+nx*side*(width*.5+3.8),y+ny*side*(width*.5+3.8),Math.atan2(ty,tx))});
    if(['residential','living_street'].includes(road.kind)){sample(118,(x,y,tx,ty,nx,ny)=>add('bench',x+nx*(width*.5+6.4),y+ny*(width*.5+6.4),Math.atan2(ty,tx)));sample(178,(x,y,tx,ty,nx,ny)=>add('bin',x-nx*(width*.5+6.1),y-ny*(width*.5+6.1),Math.atan2(ty,tx)));sample(142,(x,y,tx,ty,nx,ny)=>add('bed',x+nx*(width*.5+7.8),y+ny*(width*.5+7.8),Math.atan2(ty,tx)))}
-  }walked+=len}
+  walked+=len}
  }
  landscapeCache={items,paths};return landscapeCache
 }
