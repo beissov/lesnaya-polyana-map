@@ -86,6 +86,30 @@ def test_openaerialmap():
     add("OpenAerialMap imagery collection search", r,
         "Exact target bbox queried in the aerial imagery collection only. Returned items still require footprint, date, GSD, license and asset validation.")
 
+    all_imagery_url = "https://api.imagery.hotosm.org/stac/search?" + urllib.parse.urlencode({
+        "bbox": BBOX, "limit": "100",
+        "collections": "maxar-opendata,noaa-emergency-response,planet-opendata,vantor-opendata"
+    })
+    q = request(all_imagery_url, timeout=25, max_bytes=8_000_000)
+    if q.get("ok"):
+        try:
+            obj = json.loads(q["data"])
+            items = obj.get("features", [])
+            q["item_count_in_bbox"] = len(items)
+            q["items"] = [{
+                "id": item.get("id"),
+                "collection": item.get("collection"),
+                "datetime": (item.get("properties") or {}).get("datetime"),
+                "gsd": (item.get("properties") or {}).get("gsd") or (item.get("properties") or {}).get("eo:gsd"),
+                "license": (item.get("properties") or {}).get("license"),
+                "assets": list((item.get("assets") or {}).keys())
+            } for item in items]
+        except Exception as e:
+            q["ok"] = False
+            q["parse_error"] = str(e)
+    add("OpenAerialMap partner imagery collections search", q,
+        "Searches the other imagery collections separately from the 30 m Copernicus DEM collection.")
+
 
 
 def test_nipd():
