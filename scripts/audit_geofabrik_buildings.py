@@ -1,0 +1,90 @@
+#!/usr/bin/env python3
+"""Compare current map buildings with a fresh Geofabrik Kazakhstan OSM extract."""
+import json, math, re, sys
+from pathlib import Path
+import numpy as np
+from shapely.geometry import shape, box
+from shapely.ops import transform
+
+BBOX=(71.360,50.994,71.386,51.012)
+WEST,SOUTH,EAST,NORTH=BBOX
+ROOT=Path(".")
+REPORT=ROOT/"review"/"geofabrik_building_audit.json"
+OUT=ROOT/"review"/"geofabrik_building_candidates.geojson"
+EXPORTED=ROOT/"review"/"geofabrik_buildings.geojson"
+PBF=ROOT/"review"/"kazakhstan_bbox_buildings.osm.pbf"
+
+def to_m(x,y,z=None):
+    return ((np.asarray(x)-(WEST+EAST)/2)*111320.0*math.cos(math.radians((SOUTH+NORTH)/2)),
+            (np.asarray(y)-(SOUTH+NORTH)/2)*111320.0)
+
+def load_current():
+    html=(ROOT/"index.html").read_text(encoding="utf-8")
+    m=re.search(r"const DATA=(\{.*?\});\s*const canvas=",html,re.S)
+    if not m: raise RuntimeError("Embedded map DATA object not found")
+    data=json.loads(m.group(1))
+    out=[]
+    for f in data["features"]:
+        if f.get("type")!="building" or len(f.get("coords",[]))<4: continue
+        g=shape({"type":"Polygon","coordinates":[f["coords"]]})
+        if g.is_valid and not g.is_empty: out.append(g)
+    return out
+
+def main():
+    if not EXPORTED.exists(): raise RuntimeError(f"Missing {EXPORTED}; run osmium export first")
+    raw=json.loads(EXPORTED.read_text(encoding="utf-8"))
+    features=raw.get("features",[])
+    area=box(WEST,SOUTH,EAST,NORTH)
+    current=load_current()
+    current_m=[transform(to_m,g) for g in current]
+    seen=[]; malformed=0
+    for f in features:
+        props=f.get("properties") or {}
+        if not props.get("building"): continue
+        try:
+            geom=shape(f["geometry"])
+            if geom.is_empty or geom.geom_type not in ("Polygon","MultiPolygon"): continue
+            if not area.covers(geom.representative_point()): continue
+            if not geom.is_valid: geom=geom.buffer(0)
+            if geom.is_empty: continue
+            seen.append((f,geom,transform(to_m,geom)))
+        except Exception:
+            malformed+=1
+    candidates=[]
+    matched=0
+    for f,g,gm in seen:
+        if any(gm.intersects(old.buffer(2.5)) for old in current_m):
+            matched+=1
+            continue
+        props=f.get("properties") or {}
+        candidates.append({"type":"Feature","geometry":g.__geo_interface__,"properties":{
+            "source":"Geofabrik Kazakhstan daily OSM extract",
+            "source_license":"ODbL 1.0",
+            "review_status":"UNVERIFIED_CANDIDATE",
+            "osm_id":props.get("@id") or props.get("osm_id"),
+            "building":props.get("building"),
+            "addr:housenumber":props.get("addr:housenumber"),
+            "addr:street":props.get("addr:street")
+        }})
+    OUT.parent.mkdir(exist_ok=True)
+    OUT.write_text(json.dumps({"type":"FeatureCollection","name":"geofabrik_unmatched_building_candidates","features":candidates},ensure_ascii=False,separators=(",",":")))
+    report={
+      "status":"COMPLETED_REQUIRES_REVIEW",
+      "source":"Geofabrik daily Kazakhstan OpenStreetMap PBF",
+      "bbox":{"west":WEST,"south":SOUTH,"east":EAST,"north":NORTH},
+      "current_map_osm_buildings":len(current),
+      "geofabrik_building_polygons_in_bbox":len(seen),
+      "matched_to_current_map_with_2_5m_buffer":matched,
+      "unmatched_candidates":len(candidates),
+      "malformed_or_skipped":malformed,
+      "candidate_geojson":str(OUT),
+      "license":"Open Database License (ODbL) 1.0",
+      "warning":"Candidates are not automatically accepted; inspect for source/version differences and geometry errors before import."
+    }
+    REPORT.write_text(json.dumps(report,ensure_ascii=False,indent=2))
+    print(json.dumps(report,ensure_ascii=False,indent=2))
+
+if __name__=="__main__":
+    try: main()
+    except Exception as e:
+        print("GEOfABRIK AUDIT FAILED:",repr(e),file=sys.stderr); sys.exit(1)
