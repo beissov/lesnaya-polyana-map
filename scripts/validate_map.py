@@ -16,7 +16,7 @@ if len(scripts) != 1:
     raise SystemExit(f"FAIL: expected one inline script, found {len(scripts)}")
 script = scripts[0]
 
-match = re.search(r"const DATA=(\{[\s\S]*?\});\nconst canvas=", script)
+match = re.search(r"const DATA=(\{[\s\S]*?\});\nconst SITE_EVIDENCE=", script)
 if not match:
     raise SystemExit("FAIL: embedded map data block not found")
 data = json.loads(match.group(1))
@@ -37,6 +37,20 @@ if actual["building"] < 50 or actual["road"] < 50 or actual["poi"] < 10:
 ids = [f.get("id") for f in features]
 if len(ids) != len(set(ids)):
     raise SystemExit("FAIL: duplicate feature IDs")
+
+# Building-photo references must point to real OSM building IDs in this map.
+evidence_match = re.search(r"const BUILDING_EVIDENCE=(\{[\s\S]*?\});\nconst canvas=", script)
+if not evidence_match:
+    raise SystemExit("FAIL: building evidence registry is missing")
+evidence_ids = re.findall(r"^\s*['\"](w\d+|r\d+)['\"]:\s*\{", evidence_match.group(1), flags=re.M)
+if not evidence_ids:
+    raise SystemExit("FAIL: building evidence registry contains no building IDs")
+unknown_evidence_ids = sorted(set(evidence_ids) - set(ids))
+if unknown_evidence_ids:
+    raise SystemExit("FAIL: building evidence references unknown OSM IDs: " + ", ".join(unknown_evidence_ids))
+if "аэро-облёт 360" not in script or "noopener noreferrer" not in script:
+    raise SystemExit("FAIL: evidence links or safe external-link attributes are missing")
+
 footprints = 0
 
 def check_ring(ring, feature_id):
