@@ -60,3 +60,5 @@
 - синтаксис JavaScript.
 
 Workflow: [Validate offline map](./.github/workflows/validate-map.yml).
+
+Для обновления контуров зданий из PBF используется `scripts/extract_osm_buildings.sh`. Скрипт учитывает и обычные ways, и multipolygon relations, проверяет ссылки между объектами и прекращает экспорт при ошибках геометрии.
