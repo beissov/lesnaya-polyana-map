@@ -1,4 +1,4 @@
-name: Geofabrik roads and POI coverage audit
+name: Geofabrik roads, POI and landscape audit
 
 on:
   workflow_dispatch:
@@ -47,7 +47,7 @@ jobs:
           fi
           test "$(stat -c %s review/kazakhstan-latest.osm.pbf)" -gt 100000000
           osmium fileinfo -e review/kazakhstan-latest.osm.pbf
-      - name: Extract road network and POIs
+      - name: Extract roads, POIs and landscape features
         run: bash scripts/extract_osm_context.sh review/kazakhstan-latest.osm.pbf '71.360,50.994,71.386,51.012' review/geofabrik_context.geojson
       - name: Compare fresh data with the map
         run: python scripts/audit_geofabrik_context.py
@@ -60,5 +60,6 @@ jobs:
             review/geofabrik_context_audit.json
             review/geofabrik_unmatched_roads.geojson
             review/geofabrik_unmatched_pois.geojson
+            review/geofabrik_unmatched_landscape.geojson
           if-no-files-found: warn
           retention-days: 14
