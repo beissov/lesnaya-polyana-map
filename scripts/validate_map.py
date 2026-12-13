@@ -32,17 +32,45 @@ for kind, count in actual.items():
 if actual["building"] < 50 or actual["road"] < 50 or actual["poi"] < 10:
     raise SystemExit(f"FAIL: map data unexpectedly sparse: {actual}")
 
+ids = [f.get("id") for f in features]
+if len(ids) != len(set(ids)):
+    raise SystemExit("FAIL: duplicate feature IDs")
+footprints = 0
+
+def check_ring(ring, feature_id):
+    if not isinstance(ring, list) or len(ring) < 4 or ring[0] != ring[-1]:
+        raise SystemExit(f"FAIL: invalid or unclosed polygon ring in {feature_id}")
+    for p in ring:
+        if not isinstance(p, list) or len(p) != 2 or not all(isinstance(v, (int, float)) for v in p):
+            raise SystemExit(f"FAIL: malformed coordinate in {feature_id}")
+
 for f in features:
     coords = f.get("coords")
     if not isinstance(coords, list) or not coords:
         raise SystemExit(f"FAIL: feature {f.get('id')} has no geometry")
-    if f["type"] == "building" and len(coords) < 4:
-        raise SystemExit(f"FAIL: building {f.get('id')} has an incomplete outline")
-    if f["type"] == "road" and len(coords) < 2:
+    if f["type"] == "building":
+        if len(coords) < 4:
+            raise SystemExit(f"FAIL: building {f.get('id')} has an incomplete outline")
+        polygons = f.get("polygons", [[coords]])
+        if not isinstance(polygons, list) or not polygons:
+            raise SystemExit(f"FAIL: building {f.get('id')} has invalid multipart geometry")
+        footprints += len(polygons)
+        for polygon in polygons:
+            if not isinstance(polygon, list) or not polygon:
+                raise SystemExit(f"FAIL: empty polygon in {f.get('id')}")
+            for ring in polygon:
+                check_ring(ring, f.get("id"))
+        if f.get("osm_type") == "relation" and not str(f.get("id", "")).startswith("r"):
+            raise SystemExit(f"FAIL: relation building {f.get('id')} has invalid OSM ID")
+    elif f["type"] == "road" and len(coords) < 2:
         raise SystemExit(f"FAIL: road {f.get('id')} has fewer than two points")
-    for p in coords:
-        if len(p) != 2 or not all(isinstance(v, (int, float)) for v in p):
-            raise SystemExit(f"FAIL: malformed coordinate in {f.get('id')}")
+    if f["type"] != "building":
+        for p in coords:
+            if len(p) != 2 or not all(isinstance(v, (int, float)) for v in p):
+                raise SystemExit(f"FAIL: malformed coordinate in {f.get('id')}")
+
+if counts.get("buildingFootprints") != footprints:
+    raise SystemExit(f"FAIL: footprint count mismatch: metadata={counts.get('buildingFootprints')} actual={footprints}")
 
 # No external map tiles, scripts, stylesheets or images may be loaded.
 remote_assets = re.findall(
