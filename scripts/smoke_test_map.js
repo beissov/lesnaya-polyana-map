@@ -11,7 +11,7 @@ const canvasCalls = { evenOddFills: 0 };
 const ctx = new Proxy({
   setTransform(){}, clearRect(){}, fillRect(){}, save(){}, restore(){},
   beginPath(){}, moveTo(){}, lineTo(){}, closePath(){}, stroke(){},
-  arc(){}, fillText(){}, strokeText(){},
+  arc(){}, fillText(){}, strokeText(){}, measureText(value){ return { width: String(value).length * 6 }; },
   fill(rule){ if (rule === "evenodd") canvasCalls.evenOddFills++; }
 }, { get(target, key){ return key in target ? target[key] : ()=>{}; } });
 
