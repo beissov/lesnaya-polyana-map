@@ -47,7 +47,7 @@ def add(name, result, notes=None):
 
 
 def test_openaerialmap():
-    catalog = request("https://api.imagery.hotosm.org/stac/collections", timeout=20, max_bytes=4_000_000)
+    catalog = request("https://api.imagery.hotosm.org/stac/collections", timeout=12, max_bytes=4_000_000)
     if catalog.get("ok"):
         try:
             collection_obj = json.loads(catalog["data"])
@@ -61,7 +61,7 @@ def test_openaerialmap():
     url = "https://api.imagery.hotosm.org/stac/search?" + urllib.parse.urlencode({
         "bbox": BBOX, "limit": "100", "collections": "openaerialmap"
     })
-    r = request(url, timeout=25, max_bytes=8_000_000)
+    r = request(url, timeout=12, max_bytes=8_000_000)
     if not r.get("ok"):
         add("OpenAerialMap imagery collection search", r)
         return
@@ -90,7 +90,7 @@ def test_openaerialmap():
         "bbox": BBOX, "limit": "100",
         "collections": "maxar-opendata,noaa-emergency-response,planet-opendata,vantor-opendata"
     })
-    q = request(all_imagery_url, timeout=25, max_bytes=8_000_000)
+    q = request(all_imagery_url, timeout=12, max_bytes=8_000_000)
     if q.get("ok"):
         try:
             obj = json.loads(q["data"])
@@ -117,7 +117,7 @@ def test_nipd():
     url = base + "?" + urllib.parse.urlencode({
         "service": "WFS", "version": "2.0.0", "request": "GetCapabilities"
     })
-    r = request(url, max_bytes=8_000_000)
+    r = request(url, timeout=12, max_bytes=8_000_000)
     if not r.get("ok"):
         add("Kazakhstan NIPD GeoServer WFS capabilities", r)
         return
@@ -151,47 +151,31 @@ def test_nipd():
 
 def test_esri():
     base = "https://services.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer"
-    meta = request(base + "?f=pjson", max_bytes=3_000_000)
-    if not meta.get("ok"):
-        add("Esri World Imagery service metadata", meta)
-        return
-    try:
-        obj = json.loads(meta["data"])
-        meta["service_description"] = obj.get("description")
-        meta["capabilities"] = obj.get("capabilities")
-        meta["max_image_width"] = obj.get("maxImageWidth")
-        meta["max_image_height"] = obj.get("maxImageHeight")
-        meta["spatial_reference"] = obj.get("spatialReference", {}).get("latestWkid")
-    except Exception as e:
-        meta["ok"] = False
-        meta["parse_error"] = str(e)
-    add("Esri World Imagery service metadata", meta)
-    if not meta.get("ok"):
-        return
-    params = {
-        "bbox": BBOX, "bboxSR": "4326", "imageSR": "4326",
-        "size": "4096,4096", "format": "jpgpng", "f": "image"
-    }
-    url = base + "/export?" + urllib.parse.urlencode(params)
-    img = request(url, timeout=60, max_bytes=12_000_000)
-    if img.get("ok"):
-        img["is_image"] = (img.get("content_type") or "").lower().startswith("image/")
-        img["image_saved"] = False
-        img["image_size_requested"] = "4096x4096"
-        if not img["is_image"]:
-            img["ok"] = False
-    add("Esri imagery export at 4096x4096 (memory-only; not retained)", img,
-        "A successful response proves export access only. It does not grant offline redistribution rights or establish imagery positional accuracy.")
+    meta = request(base + "?f=pjson", timeout=12, max_bytes=3_000_000)
+    if meta.get("ok"):
+        try:
+            obj = json.loads(meta["data"])
+            meta["service_description"] = obj.get("description")
+            meta["capabilities"] = obj.get("capabilities")
+            meta["max_image_width"] = obj.get("maxImageWidth")
+            meta["max_image_height"] = obj.get("maxImageHeight")
+            meta["spatial_reference"] = obj.get("spatialReference", {}).get("latestWkid")
+        except Exception as e:
+            meta["ok"] = False
+            meta["parse_error"] = str(e)
+    add("Esri World Imagery service metadata", meta,
+        "Metadata only. Raster export is deliberately not repeated: ordinary World Imagery is not the export-authorized offline product, and the offline map must not package or redistribute these images.")
+
 
 
 def main():
     test_nipd()
     test_openaerialmap()
     test_esri()
-    add("OpenStreetMap Overpass status", request("https://overpass-api.de/api/status", max_bytes=100_000),
+    add("OpenStreetMap Overpass status", request("https://overpass-api.de/api/status", timeout=12, max_bytes=100_000),
         "Status endpoint only; use Overpass for read-only extracts, not the OSM editing API.")
     add("Geofabrik Kazakhstan extract availability",
-        request("https://download.geofabrik.de/asia/kazakhstan-latest.osm.pbf", method="HEAD", max_bytes=100_000),
+        request("https://download.geofabrik.de/asia/kazakhstan-latest.osm.pbf", method="HEAD", timeout=12, max_bytes=100_000),
         "HEAD request only; no country extract downloaded.")
     with open("data-source-audit.json", "w", encoding="utf-8") as f:
         json.dump(REPORT, f, ensure_ascii=False, indent=2)
