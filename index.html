@@ -64,8 +64,9 @@ function buildLandscapeDesign(){if(landscapeCache)return landscapeCache;const it
  const inside=(x,y)=>{const p=unproject(x,y);return p[0]>=B.west&&p[0]<=B.east&&p[1]>=B.south&&p[1]<=B.north};
  const add=(type,x,y,angle=0)=>{if(!inside(x,y)||landscapeBlocked(x,y))return;const key=type+':'+Math.round(x/7)+':'+Math.round(y/7);if(seen.has(key))return;seen.add(key);items.push({type,p:unproject(x,y),angle})};
  const offsetLine=(pts,off)=>pts.map((p,i)=>{const a=pts[Math.max(0,i-1)],b=pts[Math.min(pts.length-1,i+1)],dx=b[0]-a[0],dy=b[1]-a[1],len=Math.hypot(dx,dy)||1;return [p[0]-dy/len*off,p[1]+dx/len*off]});
+ const pathClear=line=>{for(let i=1;i<line.length;i++){const a=project(line[i-1]),b=project(line[i]),len=Math.hypot(b[0]-a[0],b[1]-a[1]),steps=Math.max(1,Math.ceil(len/4));for(let j=0;j<=steps;j++){const t=j/steps;if(landscapeBlocked(a[0]+(b[0]-a[0])*t,a[1]+(b[1]-a[1])*t))return false}}return true};
  for(const road of features){if(road.type!=='road'||!eligible.has(road.kind)||road.coords.length<2)continue;const pts=road.coords.map(project),width=roadWidth(road.kind),sidewalkOffset=width*.5+2.1;
-  for(const side of [-1,1]){const line=offsetLine(pts,side*sidewalkOffset);paths.push(line.map(p=>unproject(p[0],p[1])))}
+  for(const side of [-1,1]){const line=offsetLine(pts,side*sidewalkOffset),geo=line.map(p=>unproject(p[0],p[1]));if(pathClear(geo))paths.push(geo)}
   let walked=0;for(let i=1;i<pts.length;i++){const a=pts[i-1],b=pts[i],dx=b[0]-a[0],dy=b[1]-a[1],len=Math.hypot(dx,dy);if(len<1)continue;const tx=dx/len,ty=dy/len,nx=-ty,ny=tx;
    const sample=(step,callback)=>{let d=step-(walked%step);if(d<step*.55)d+=step;for(;d<len;d+=step){const x=a[0]+tx*d,y=a[1]+ty*d;callback(x,y,tx,ty,nx,ny,walked+d)}};
    if(['residential','living_street','tertiary'].includes(road.kind))sample(34,(x,y,tx,ty,nx,ny)=>{for(const side of [-1,1])add('tree',x+nx*side*(width*.5+5.1),y+ny*side*(width*.5+5.1),Math.atan2(ty,tx))});
