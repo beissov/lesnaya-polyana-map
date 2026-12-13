@@ -149,6 +149,7 @@ def test_esri():
 
 def main():
     test_nipd()
+    test_openaerialmap()
     test_esri()
     add("OpenStreetMap Overpass status", request("https://overpass-api.de/api/status", max_bytes=100_000),
         "Status endpoint only; use Overpass for read-only extracts, not the OSM editing API.")
