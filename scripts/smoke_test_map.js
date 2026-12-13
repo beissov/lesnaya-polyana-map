@@ -79,6 +79,24 @@ if (!house48Architecture || house48Architecture.floors !== 5 || house48Architect
   throw new Error("House 48 evidence-based architectural parameters are missing or incorrect");
 }
 const house48Feature = data.features.find(f => f.id === "w1499409499");
+const house49Feature = data.features.find(f => f.id === "w1499409500");
+const house49Architecture = sandbox.BUILDING_ARCHITECTURES["w1499409500"];
+if (!house49Feature || !house49Architecture || house49Architecture.floors !== 5 ||
+    house49Architecture.wallHeight !== 15 || house49Architecture.roof.shape !== "gable") {
+  throw new Error("House 49 address-verified five-storey architecture is missing");
+}
+if (sandbox.buildingHeight(house49Feature) !== 15) {
+  throw new Error("House 49 documented five-by-three-metre height override was not applied");
+}
+const house49Roof = roofFaces.find(face => face.f.id === "w1499409500");
+if (!house49Roof || !sandbox.drawPitchedRoof(house49Roof)) {
+  throw new Error("House 49 documented attic pitched roof was not generated");
+}
+sandbox.show(house49Feature);
+const house49PhotoCard = sandbox.document.getElementById("detail").innerHTML;
+if (!house49PhotoCard.includes("25.10.2024") || !house49PhotoCard.includes("технический отчёт КЖК")) {
+  throw new Error("House 49 card does not expose address-tagged construction photos");
+}
 if (sandbox.buildingHeight(house48Feature) !== 15) {
   throw new Error("House 48 documented five-by-three-metre height override was not applied");
 }
@@ -159,7 +177,7 @@ if (!detailHtml.includes("2gis.kz") || !detailHtml.includes("yandex.kz")) {
 }
 sandbox.show(house49);
 detailHtml = sandbox.document.getElementById("detail").innerHTML;
-if (!detailHtml.includes("DChMditoBDZ")) {
+if (!detailHtml.includes("DChMditoBDZ") || !detailHtml.includes("октябрь 2024")) {
   throw new Error("House 49 detail card is missing its official address reference");
 }
 const unverifiedHouse = buildingsForEvidence => buildingsForEvidence.find(f => f.id === "w1101642539");
