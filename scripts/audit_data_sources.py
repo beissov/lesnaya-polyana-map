@@ -45,6 +45,36 @@ def add(name, result, notes=None):
     print(name + ": " + ("OK" if result.get("ok") else "FAILED"))
 
 
+
+def test_openaerialmap():
+    url = "https://api.imagery.hotosm.org/stac/search?" + urllib.parse.urlencode({
+        "bbox": BBOX, "limit": "100"
+    })
+    r = request(url, timeout=40, max_bytes=8_000_000)
+    if not r.get("ok"):
+        add("OpenAerialMap STAC imagery search", r)
+        return
+    try:
+        obj = json.loads(r["data"])
+        items = obj.get("features", [])
+        r["item_count_in_bbox"] = len(items)
+        r["number_returned"] = len(items)
+        r["next_page_available"] = any(link.get("rel") == "next" for link in obj.get("links", []))
+        r["items"] = [{
+            "id": item.get("id"),
+            "datetime": (item.get("properties") or {}).get("datetime"),
+            "gsd": (item.get("properties") or {}).get("gsd") or (item.get("properties") or {}).get("eo:gsd"),
+            "license": (item.get("properties") or {}).get("license"),
+            "platform": (item.get("properties") or {}).get("platform"),
+            "assets": list((item.get("assets") or {}).keys())
+        } for item in items]
+    except Exception as e:
+        r["ok"] = False
+        r["parse_error"] = str(e)
+    add("OpenAerialMap STAC imagery search", r,
+        "Exact target bbox queried. A returned item is only a candidate until its footprint, acquisition date, GSD, license and downloadable asset are checked.")
+
+
 def test_nipd():
     base = "https://map.gov.kz/geoserver/ows"
     url = base + "?" + urllib.parse.urlencode({
