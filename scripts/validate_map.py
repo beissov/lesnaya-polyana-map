@@ -50,6 +50,9 @@ if unknown_evidence_ids:
     raise SystemExit("FAIL: building evidence references unknown OSM IDs: " + ", ".join(unknown_evidence_ids))
 if "аэро-облёт 360" not in script or "noopener noreferrer" not in script:
     raise SystemExit("FAIL: evidence links or safe external-link attributes are missing")
+if "const BUILDING_ARCHITECTURES=" not in script or "w1499409499" not in script:
+    raise SystemExit("FAIL: evidence-based architectural registry for house 48 is missing")
+
 
 footprints = 0
 
