@@ -26,27 +26,3 @@ jobs:
           node-version: "22"
       - name: Validate embedded map and JavaScript
         run: python scripts/validate_map.py
-
-  microsoft-building-audit:
-    name: Compare Microsoft building footprints
-    runs-on: ubuntu-latest
-    timeout-minutes: 35
-    steps:
-      - name: Check out repository
-        uses: actions/checkout@v4
-      - name: Set up Python
-        uses: actions/setup-python@v5
-        with:
-          python-version: "3.12"
-      - name: Install pinned geometry dependencies
-        run: python -m pip install --disable-pip-version-check -r requirements-audit.txt
-      - name: Compare Microsoft footprints with current OSM buildings
-        run: python scripts/audit_microsoft_buildings.py
-      - name: Upload review candidates and audit report
-        if: always()
-        uses: actions/upload-artifact@v4
-        with:
-          name: microsoft-building-audit
-          path: review/
-          if-no-files-found: warn
-          retention-days: 14
