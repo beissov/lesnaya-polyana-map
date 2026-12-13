@@ -86,9 +86,9 @@ def main():
             "source_license":"ODbL 1.0",
             "review_status":"UNVERIFIED_CANDIDATE",
             "osm_id":osm_id,
+            "osm_type":osm_type,
             "building":props.get("building"),
-            "addr:housenumber":props.get("addr:housenumber"),
-            "addr:street":props.get("addr:street")
+            "tags":{k:v for k,v in props.items() if not k.startswith("@")}
         }})
     OUT.parent.mkdir(exist_ok=True)
     OUT.write_text(json.dumps({"type":"FeatureCollection","name":"geofabrik_unmatched_building_candidates","features":candidates},ensure_ascii=False,separators=(",",":")))
