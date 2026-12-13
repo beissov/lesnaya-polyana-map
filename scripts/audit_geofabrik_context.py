@@ -121,9 +121,20 @@ def main():
     current_roads_unmatched = sum(
         1 for old in road_lines if not any(old.buffer(3).intersects(fresh) for fresh in fresh_road_geometries)
     )
-    current_pois_unmatched = sum(
-        1 for old in poi_points if not any(metric_geom.buffer(3).distance(old) <= 5 for _, _, _, metric_geom in pois)
-    )
+    current_poi_stale = []
+    for feature in current_pois:
+        try:
+            old = transform(metric, Point(feature["coords"][0]))
+            if not any(metric_geom.buffer(3).distance(old) <= 5 for _, _, _, metric_geom in pois):
+                current_poi_stale.append({
+                    "id": feature.get("id"),
+                    "name": feature.get("name"),
+                    "kind": feature.get("kind"),
+                    "coords": feature.get("coords", [[]])[0],
+                })
+        except Exception:
+            continue
+    current_pois_unmatched = len(current_poi_stale)
 
     ROADS_OUT.write_text(json.dumps(
         {"type": "FeatureCollection", "features": road_candidates},
@@ -145,7 +156,7 @@ def main():
         "roads_matched_by_geometry": roads_matched_by_geometry,
         "current_map_roads_without_fresh_match": current_roads_unmatched,
         "unmatched_road_candidates": len(road_candidates),
-        "current_map_pois_without_fresh_match": current_pois_unmatched,
+        "current_map_pois_without_fresh_match": current_pois_unmatched,\n        "current_map_poi_stale_candidates": current_poi_stale,
         "unmatched_poi_candidates": len(poi_candidates),
         "malformed_or_skipped": malformed,
         "candidate_files": [str(ROADS_OUT), str(POIS_OUT)],
