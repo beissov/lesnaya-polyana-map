@@ -7,12 +7,12 @@ const html = fs.readFileSync("index.html", "utf8");
 const match = html.match(/<script>([\s\S]*?)<\/script>/i);
 if (!match) throw new Error("Inline map script not found");
 
-const canvasCalls = { evenOddFills: 0, labelDraws: 0 };
+const canvasCalls = { evenOddFills: 0, labelDraws: 0, windowFills: 0 };
 const ctx = new Proxy({
   setTransform(){}, clearRect(){}, fillRect(){}, save(){}, restore(){},
   beginPath(){}, moveTo(){}, lineTo(){}, closePath(){}, stroke(){},
   arc(){}, fillText(){ canvasCalls.labelDraws++; }, strokeText(){}, measureText(value){ return { width: String(value).length * 6 }; },
-  fill(rule){ if (rule === "evenodd") canvasCalls.evenOddFills++; }
+  fill(rule){ if (rule === "evenodd") canvasCalls.evenOddFills++; else canvasCalls.windowFills++; }
 }, { get(target, key){ return key in target ? target[key] : ()=>{}; } });
 
 const elements = new Map();
@@ -70,6 +70,18 @@ const buildingFaces = sandbox.makeBuildingFaces();
 const roofFaces = buildingFaces.filter(face => face.kind === "roof");
 if (roofFaces.length !== 172 || !roofFaces.every(face => Array.isArray(face.geoRings) && face.geoRings.length)) {
   throw new Error("Roof geometry was not preserved for every building footprint");
+}
+const house49Walls = buildingFaces.filter(face => face.kind === "wall" && face.f.id === "w1499409500")
+  .sort((a, b) => {
+    const a0 = sandbox.project(a.edge[0]), a1 = sandbox.project(a.edge[1]);
+    const b0 = sandbox.project(b.edge[0]), b1 = sandbox.project(b.edge[1]);
+    return Math.hypot(b1[0] - b0[0], b1[1] - b0[1]) - Math.hypot(a1[0] - a0[0], a1[1] - a0[1]);
+  });
+canvasCalls.windowFills = 0;
+if (!house49Walls.length) throw new Error("House 49 wall faces are missing");
+sandbox.drawWindows(house49Walls[0]);
+if (canvasCalls.windowFills < 30) {
+  throw new Error("Documented five-storey house 49 must render multiple rows of windows; got " + canvasCalls.windowFills);
 }
 const pitchedRoofs = roofFaces.filter(face => sandbox.drawPitchedRoof(face));
 const house48Feature = data.features.find(f => f.id === "w1499409499");
