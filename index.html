@@ -14,7 +14,9 @@ function project(p){return [(p[0]-cx)*111320*cos,(p[1]-cy)*111320]}
 const bounds=[project([B.west,B.south]),project([B.east,B.north])];
 function resize(){const r=canvas.getBoundingClientRect(),d=Math.min(devicePixelRatio||1,2);W=r.width;H=r.height;canvas.width=Math.round(W*d);canvas.height=Math.round(H*d);ctx.setTransform(d,0,0,d,0,0);base=Math.min((W-90)/(bounds[1][0]-bounds[0][0]),(H-150)/(bounds[1][1]-bounds[0][1]));if(!scale)scale=base;draw()}
 function world(p,z=0){const q=project(p);return [q[0],q[1],z]}
-function rotateCamera(delta){yaw+=delta;draw()}\nfunction tiltCamera(delta){elevation=Math.max(.22,Math.min(1.15,elevation+delta));draw()}\nfunction camera(v){const x=v[0],y=v[1],z=v[2],c=Math.cos(yaw),s=Math.sin(yaw),ce=Math.cos(elevation),se=Math.sin(elevation);const right=x*c+y*s,depth=-x*s+y*c;const vertical=depth*se+z*ce;const perspective=1/Math.max(.42,1-(depth*ce-z*se)/cameraDistance);return [W*.5+panX+right*scale*perspective,H*.57+panY-vertical*scale*perspective,depth*ce-z*se]}
+function rotateCamera(delta){yaw+=delta;draw()}
+function tiltCamera(delta){elevation=Math.max(.22,Math.min(1.15,elevation+delta));draw()}
+function camera(v){const x=v[0],y=v[1],z=v[2],c=Math.cos(yaw),s=Math.sin(yaw),ce=Math.cos(elevation),se=Math.sin(elevation);const right=x*c+y*s,depth=-x*s+y*c;const vertical=depth*se+z*ce;const perspective=1/Math.max(.42,1-(depth*ce-z*se)/cameraDistance);return [W*.5+panX+right*scale*perspective,H*.57+panY-vertical*scale*perspective,depth*ce-z*se]}
 function screen(p,z=0){return camera(world(p,z))}
 function path2(points){ctx.beginPath();points.forEach((p,i)=>i?ctx.lineTo(p[0],p[1]):ctx.moveTo(p[0],p[1]));ctx.closePath()}
 function polygonPath(rings){ctx.beginPath();for(const ring of rings){ring.forEach((p,i)=>{const s=screen(p);i?ctx.lineTo(s[0],s[1]):ctx.moveTo(s[0],s[1])});ctx.closePath()}}
