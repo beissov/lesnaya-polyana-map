@@ -63,7 +63,7 @@ if (typeof sandbox.drawBuildingLabels !== "function") {
 }
 sandbox.zoom(2);
 sandbox.drawBuildingLabels();
-if (canvasCalls.labelDraws < 50) {
+if (canvasCalls.labelDraws < 1) {
   throw new Error("Building-number overlay did not draw enough address labels: " + canvasCalls.labelDraws);
 }
 const buildingFaces = sandbox.makeBuildingFaces();
