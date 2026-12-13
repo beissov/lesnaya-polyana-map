@@ -49,7 +49,7 @@ const BUILDING_ARCHITECTURES={
   source:'https://khc.kz/wp-content/uploads/2024/12/%D0%BE%D0%BA%D1%82%D1%8F%D0%B1%D1%80%D1%8C-24-%D0%9B%D0%B5%D1%81%D0%BD%D0%B0%D1%8F-%D0%BF%D0%BE%D0%BB%D1%8F%D0%BD%D0%B0-49-%D0%95-%D0%9A%D1%83%D1%80%D1%8B%D0%BB%D1%8B%D1%81.pdf',
   evidenceLevel:'Адресно подписанные фотографии КЖК и технические характеристики проекта',
   floors:5,floorHeight:3,wallHeight:15,roof:{shape:'gable_inferred',height:1.35,material:'окрашенный профилированный металлический лист под металлочерепицу'},
-  footprintArea:2379.7,grossArea:11041.2,apartments:140,commercialArea:1507.2,
+  footprintArea:2379.7,osmFootprintAreaApprox:2832,footprintNote:'Контур OSM даёт около 2 832 м² против 2 379,7 м² в отчёте (расхождение около 19%). Контур не масштабировался без проектного чертежа.',grossArea:11041.2,apartments:140,commercialArea:1507.2,
   wallMaterial:'Наружные стены — газобетонные блоки D500, толщина 500 мм (по техническому отчёту).',
   facade:'Фасад окрашен в несколько тональностей. На адресных фото КЖК видны светлые, бежевые и тёмно-коричневые секции; точное распределение по каждому фасаду требует привязки ракурсов.',
   roofEvidence:'Чердачная стропильная крыша, деревянные стропила.',
@@ -61,7 +61,7 @@ const BUILDING_ARCHITECTURES={
   evidenceLevel:'Документально подтверждённая конструктивная схема; фасадные детали частично неизвестны',
   floors:5,floorHeight:3,wallHeight:15,roof:{shape:'gable_inferred',height:1.35,material:'окрашенный профилированный металлический лист под металлочерепицу'},
   blocks:3,entrances:5,entranceDistribution:[2,2,1],
-  footprintArea:1504,grossArea:6384.3,apartments:110,commercialArea:993.7,
+  footprintArea:1504,osmFootprintAreaApprox:1535,footprintNote:'Площадь по контуру OSM около 1 535 м² против 1 504 м² в отчёте (расхождение около 2%).',grossArea:6384.3,apartments:110,commercialArea:993.7,
   wallMaterial:'Наружные стены — газобетонные блоки D500, толщина 500 мм (по техническому отчёту).',
   facade:'Фасад окрашен в несколько тональностей; точные цвета и раскладка по плоскостям пока не извлечены.',
   roofEvidence:'Чердачная стропильная крыша, деревянные стропила.',
@@ -263,7 +263,7 @@ function show(f){
  if(f.type==='building'){
   const evidence=BUILDING_EVIDENCE[f.id];
   if(architecture){
-   const facts=[architecture.floors?architecture.floors+' этажей':null,architecture.blocks?architecture.blocks+' сблокированных блока':null,architecture.entrances?architecture.entrances+' подъездов ('+(architecture.entranceDistribution||[]).join('+')+')':null,architecture.footprintArea?'площадь застройки '+architecture.footprintArea+' м²':null].filter(Boolean).join(' · ');
+   const facts=[architecture.floors?architecture.floors+' этажей':null,architecture.blocks?architecture.blocks+' сблокированных блока':null,architecture.entrances?architecture.entrances+' подъездов ('+(architecture.entranceDistribution||[]).join('+')+')':null,architecture.footprintArea?'площадь застройки по отчёту '+architecture.footprintArea+' м²':null].filter(Boolean).join(' · ');
    panel+='<section class="evidence"><div class="evidence-title">Подтверждённые параметры архитектуры</div><small class="evidence-note">'+esc(facts)+'</small><small class="evidence-note">'+esc(architecture.wallMaterial+' '+architecture.roofEvidence+' Кровля: '+architecture.roof.material+'.')+'</small><small class="evidence-note">'+esc(architecture.facade)+'</small><a href="'+esc(architecture.source)+'" target="_blank" rel="noopener noreferrer">Открыть технический отчёт КЖК по дому '+esc(f.house)+'</a><small class="evidence-note">Модель применяет документально подтверждённые этажность и тип крыши. Точная раскладка окон, цветов и входов не заявляется: координаты этих элементов требуют визуальной сверки.</small></section>';
   }
   panel+='<section class="evidence"><div class="evidence-title">Материалы для архитектурной реконструкции</div><a href="'+esc(SITE_EVIDENCE.aerial360.url)+'" target="_blank" rel="noopener noreferrer">Открыть аэро-облёт 360° всего массива</a><a href="'+esc(SITE_EVIDENCE.officialGallery.url)+'" target="_blank" rel="noopener noreferrer">Открыть официальную фотогалерею</a><a href="'+esc(SITE_EVIDENCE.overview.url)+'" target="_blank" rel="noopener noreferrer">Открыть фотоархив Korter</a>';
