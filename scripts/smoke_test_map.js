@@ -119,6 +119,36 @@ if (!sandbox.document.getElementById("stats").textContent.includes("0 проек
 landscapeToggle.checked = true;
 landscapeToggle.onchange();
 
+const house48 = data.features.find(f => f.id === "w1499409499");
+const house24 = data.features.find(f => f.id === "w372867122");
+const house49 = data.features.find(f => f.id === "w1499409500");
+if (!house48 || house48.house !== "48" || !house24 || house24.house !== "24" || !house49 || house49.house !== "49") {
+  throw new Error("Building evidence references no longer match the expected OSM address records");
+}
+sandbox.show(house48);
+let detailHtml = sandbox.document.getElementById("detail").innerHTML;
+if (!detailHtml.includes("DCZb4vjPJt0") || !detailHtml.includes("аэро-облёт 360")) {
+  throw new Error("House 48 detail card is missing its official photo reference or site-wide 360 aerial source");
+}
+if (!detailHtml.includes('target="_blank"') || !detailHtml.includes('rel="noopener noreferrer"')) {
+  throw new Error("External evidence links are missing safe new-tab attributes");
+}
+sandbox.show(house24);
+detailHtml = sandbox.document.getElementById("detail").innerHTML;
+if (!detailHtml.includes("2gis.kz") || !detailHtml.includes("yandex.kz")) {
+  throw new Error("House 24 detail card is missing its address-linked map/photo references");
+}
+sandbox.show(house49);
+detailHtml = sandbox.document.getElementById("detail").innerHTML;
+if (!detailHtml.includes("DChMditoBDZ")) {
+  throw new Error("House 49 detail card is missing its official address reference");
+}
+const unverifiedHouse = buildingsForEvidence => buildingsForEvidence.find(f => f.id === "w1101642539");
+sandbox.show(unverifiedHouse(data.features.filter(f => f.type === "building")));
+detailHtml = sandbox.document.getElementById("detail").innerHTML;
+if (!detailHtml.includes("индивидуальная фотография пока не подтверждена")) {
+  throw new Error("Unmatched buildings must not be presented as photo-verified");
+}
 const buildings = data.features.filter(f => f.type === "building");
 const relations = buildings.filter(f => f.osm_type === "relation");
 const footprints = buildings.reduce((n, f) => n + (f.polygons ? f.polygons.length : 1), 0);
