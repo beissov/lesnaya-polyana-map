@@ -13,7 +13,7 @@ osmium extract -b "$BBOX" --strategy=smart "$INPUT" -o "$WORK/bbox.osm.pbf" --ov
 # Roads are ways; POIs may be nodes, ways, or multipolygon relations.
 osmium tags-filter "$WORK/bbox.osm.pbf" \
   w/highway nwr/highway=street_lamp \
-  nwr/natural nwr/landuse nwr/barrier nwr/man_made \
+  nwr/natural nwr/landuse nwr/landcover nwr/waterway nwr/plant nwr/barrier nwr/man_made \
   nwr/amenity nwr/shop nwr/tourism nwr/leisure nwr/office nwr/healthcare \
   nwr/public_transport nwr/education nwr/emergency nwr/craft nwr/railway \
   -o "$WORK/context.osm.pbf" --overwrite
