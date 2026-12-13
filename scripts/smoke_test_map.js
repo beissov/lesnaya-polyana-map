@@ -55,6 +55,19 @@ if (Math.hypot(beforeTurn[0] - afterTurn[0], beforeTurn[1] - afterTurn[1]) < 1) 
 }
 sandbox.rotateCamera(-0.35);
 
+if (typeof sandbox.makeBuildingFaces !== "function" || typeof sandbox.drawPitchedRoof !== "function") {
+  throw new Error("Detailed architectural building renderer is not available");
+}
+const buildingFaces = sandbox.makeBuildingFaces();
+const roofFaces = buildingFaces.filter(face => face.kind === "roof");
+if (roofFaces.length !== 172 || !roofFaces.every(face => Array.isArray(face.geoRings) && face.geoRings.length)) {
+  throw new Error("Roof geometry was not preserved for every building footprint");
+}
+const pitchedRoofs = roofFaces.filter(face => sandbox.drawPitchedRoof(face));
+if (pitchedRoofs.length < 10) {
+  throw new Error("Low-rise pitched roof geometry was not generated");
+}
+
 if (typeof sandbox.buildLandscapeDesign !== "function" || typeof sandbox.landscapeBlocked !== "function") {
   throw new Error("Landscape design layer is not available");
 }
@@ -111,6 +124,7 @@ if (canvasCalls.evenOddFills < footprints) {
 console.log("PASS: map script executed in a browser-like canvas runtime");
 console.log("PASS: rendered multipart buildings and courtyard holes");
 console.log("PASS: perspective camera projects building height and supports rotation");
+console.log("PASS: " + roofFaces.length + " roofs retain real footprints; " + pitchedRoofs.length + " low-rise roofs receive pitched geometry");
 console.log("PASS: conceptual landscape layer includes paths, trees, lamps, benches, bins, shrubs and flowerbeds");
 console.log("PASS: generated landscape objects and pedestrian paths maintain clearance from mapped buildings");
 console.log("PASS: landscape layer visibility toggle works");
