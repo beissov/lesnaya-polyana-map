@@ -91,7 +91,7 @@ def main():
       "current_map_osm_ids":len(current_ids),
       "matched_by_same_osm_id":matched_by_id,
       "matched_by_geometry_with_2_5m_buffer":matched_by_geometry,
-      "current_map_ids_missing_from_latest_extract":len(current_ids-fresh_ids),
+      "current_map_ids_missing_from_latest_extract":sorted(current_ids-fresh_ids),
       "unmatched_candidates":len(candidates),
       "malformed_or_skipped":malformed,
       "candidate_geojson":str(OUT),
