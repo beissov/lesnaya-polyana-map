@@ -49,14 +49,14 @@ def main():
                 roads.append((sid,props,geom,transform(metric,geom)))
             elif any(props.get(k) for k in poi_keys) and geom.geom_type in ("Point","MultiPoint","Polygon","MultiPolygon"):
                 center=geom if geom.geom_type=="Point" else geom.representative_point()
-                pois.append((sid,props,geom,transform(metric,center)))
+                pois.append((sid,props,geom,transform(metric,center),transform(metric,geom)))
         except Exception: malformed+=1
-    matched_road_ids=set(); road_candidates=[]
+    matched_road_ids=set(); road_candidates=[]; roads_matched_by_geometry=0
     for sid,props,geom,gm in roads:
         if sid and sid in road_ids:
             matched_road_ids.add(sid); continue
         # Geometry fallback catches ID-prefix conventions and split/merged linework.
-        if any(gm.buffer(3).intersects(old) for old in road_lines): continue
+        if any(gm.buffer(3).intersects(old) for old in road_lines):\n            roads_matched_by_geometry+=1; continue
         road_candidates.append({"type":"Feature","geometry":geom.__geo_interface__,"properties":{"osm_id":sid,"review_status":"UNVERIFIED_ROAD_CANDIDATE","highway":props.get("highway"),"name":props.get("name"),"tags":{k:v for k,v in props.items() if not k.startswith("@")}}})
     poi_candidates=[]
     for sid,props,geom,pt in pois:
