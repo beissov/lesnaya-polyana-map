@@ -16,6 +16,7 @@ EXPORTED = ROOT / "review" / "geofabrik_context.geojson"
 REPORT = ROOT / "review" / "geofabrik_context_audit.json"
 ROADS_OUT = ROOT / "review" / "geofabrik_unmatched_roads.geojson"
 POIS_OUT = ROOT / "review" / "geofabrik_unmatched_pois.geojson"
+LANDSCAPE_OUT = ROOT / "review" / "geofabrik_unmatched_landscape.geojson"
 
 
 def metric(x, y, z=None):
@@ -59,11 +60,12 @@ def main():
             pass
 
     raw = json.loads(EXPORTED.read_text(encoding="utf-8"))
-    roads, pois, malformed = [], [], 0
+    roads, pois, landscape, malformed = [], [], [], 0
     poi_keys = {
         "amenity", "shop", "tourism", "leisure", "office", "healthcare",
         "public_transport", "education", "emergency", "craft", "railway",
     }
+    landscape_keys = {"natural", "landuse", "barrier", "man_made"}
     for feature in raw.get("features", []):
         props = feature.get("properties") or {}
         try:
@@ -73,6 +75,13 @@ def main():
             sid = source_id(props)
             if props.get("highway") and geom.geom_type in ("LineString", "MultiLineString"):
                 roads.append((sid, props, geom, transform(metric, geom)))
+            elif (
+                any(props.get(key) for key in landscape_keys)
+                or props.get("highway") == "street_lamp"
+            ) and geom.geom_type in (
+                "Point", "MultiPoint", "LineString", "MultiLineString", "Polygon", "MultiPolygon"
+            ):
+                landscape.append((sid, props, geom, transform(metric, geom)))
             elif any(props.get(key) for key in poi_keys) and geom.geom_type in (
                 "Point", "MultiPoint", "Polygon", "MultiPolygon"
             ):
@@ -114,6 +123,20 @@ def main():
                 "review_status": "UNVERIFIED_POI_CANDIDATE",
                 "name": props.get("name"),
                 "category": next((props.get(k) for k in poi_keys if props.get(k)), None),
+                "tags": {k: v for k, v in props.items() if not k.startswith("@")},
+            },
+        })
+
+    landscape_candidates = []
+    for sid, props, geom, metric_geom in landscape:
+        landscape_candidates.append({
+            "type": "Feature",
+            "geometry": geom.__geo_interface__,
+            "properties": {
+                "osm_id": sid,
+                "review_status": "UNVERIFIED_LANDSCAPE_CANDIDATE",
+                "name": props.get("name"),
+                "category": next((props.get(k) for k in landscape_keys if props.get(k)), "street_lamp"),
                 "tags": {k: v for k, v in props.items() if not k.startswith("@")},
             },
         })
@@ -167,6 +190,13 @@ def main():
             "footprint. Unmatched objects require manual review before import."
         ),
     }
+    LANDSCAPE_OUT.write_text(json.dumps(
+        {"type": "FeatureCollection", "features": landscape_candidates},
+        ensure_ascii=False, separators=(",", ":"),
+    ))
+    report["fresh_osm_landscape_objects_in_bbox"] = len(landscape)
+    report["unmatched_landscape_candidates"] = len(landscape_candidates)
+    report["landscape_candidate_file"] = str(LANDSCAPE_OUT)
     REPORT.write_text(json.dumps(report, ensure_ascii=False, indent=2))
     print(json.dumps(report, ensure_ascii=False, indent=2))
 
