@@ -72,6 +72,25 @@ if (roofFaces.length !== 172 || !roofFaces.every(face => Array.isArray(face.geoR
   throw new Error("Roof geometry was not preserved for every building footprint");
 }
 const pitchedRoofs = roofFaces.filter(face => sandbox.drawPitchedRoof(face));
+const house48Architecture = sandbox.BUILDING_ARCHITECTURES["w1499409499"];
+if (!house48Architecture || house48Architecture.floors !== 5 || house48Architecture.blocks !== 3 ||
+    house48Architecture.entrances !== 5 || house48Architecture.wallHeight !== 15 ||
+    house48Architecture.roof.shape !== "gable") {
+  throw new Error("House 48 evidence-based architectural parameters are missing or incorrect");
+}
+const house48Feature = data.features.find(f => f.id === "w1499409499");
+if (sandbox.buildingHeight(house48Feature) !== 15) {
+  throw new Error("House 48 documented five-by-three-metre height override was not applied");
+}
+const house48Roof = roofFaces.find(face => face.f.id === "w1499409499");
+if (!house48Roof || !sandbox.drawPitchedRoof(house48Roof)) {
+  throw new Error("House 48 documented attic pitched roof was not generated");
+}
+sandbox.show(house48Feature);
+const house48Detail = sandbox.document.getElementById("detail").innerHTML;
+if (!house48Detail.includes("технический отчёт КЖК") || !house48Detail.includes("2+2+1")) {
+  throw new Error("House 48 card does not expose the primary technical evidence");
+}
 if (pitchedRoofs.length < 10) {
   throw new Error("Low-rise pitched roof geometry was not generated");
 }
