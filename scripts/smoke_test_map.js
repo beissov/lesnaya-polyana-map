@@ -127,7 +127,7 @@ if (!house48 || house48.house !== "48" || !house24 || house24.house !== "24" || 
 }
 sandbox.show(house48);
 let detailHtml = sandbox.document.getElementById("detail").innerHTML;
-if (!detailHtml.includes("DCZb4vjPJt0") || !detailHtml.includes("аэро-облёт 360")) {
+if (!detailHtml.includes("DCZb4vjPJt0") || !detailHtml.includes("аэро-облёт 360") || !detailHtml.includes("официальную фотогалерею") || !detailHtml.includes("фотоархив Korter")) {
   throw new Error("House 48 detail card is missing its official photo reference or site-wide 360 aerial source");
 }
 if (!detailHtml.includes('target="_blank"') || !detailHtml.includes('rel="noopener noreferrer"')) {
